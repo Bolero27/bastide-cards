@@ -10,7 +10,7 @@
  *   4. The cards themselves.
  */
 
-const BASTIDE_VERSION = '0.7.1';
+const BASTIDE_VERSION = '0.8.0';
 const BASTIDE_REPO = 'https://github.com/Bolero27/bastide-cards';
 
 /* ------------------------------------------------------------------------ */
@@ -62,6 +62,9 @@ const STRINGS = {
       empty: 'Nothing planned in the next {days} days.',
       setup: 'Choose one or more calendars in the card editor.',
       error: 'The calendar could not be read.',
+      hide: 'Hide',
+      hidden_one: '1 event hidden · Show again',
+      hidden_other: '{count} events hidden · Show again',
     },
     heating: {
       title: 'Heating check',
@@ -254,6 +257,7 @@ const STRINGS = {
         color: 'Colour',
         days: 'Days ahead',
         max_events: 'Events shown',
+        swipe_to_hide: 'Swipe an event aside to hide it',
       },
       camera: {
         entity: 'Camera',
@@ -338,6 +342,9 @@ const STRINGS = {
       empty: 'Rien de prévu dans les {days} prochains jours.',
       setup: 'Choisissez un ou plusieurs calendriers dans l’éditeur de la carte.',
       error: 'Impossible de lire le calendrier.',
+      hide: 'Masquer',
+      hidden_one: '1 événement masqué · Réafficher',
+      hidden_other: '{count} événements masqués · Réafficher',
     },
     heating: {
       title: 'Contrôle du chauffage',
@@ -530,6 +537,7 @@ const STRINGS = {
         color: 'Couleur',
         days: 'Jours à afficher',
         max_events: 'Événements affichés',
+        swipe_to_hide: 'Glisser un événement sur le côté pour le masquer',
       },
       camera: {
         entity: 'Caméra',
@@ -2408,6 +2416,64 @@ const AGENDA_STYLES = `
     transition: padding-left 0.2s ease;
   }
   ha-card.hud .event:hover { padding-left: 8px; }
+
+  /* Swipe to hide: the row follows the finger, and a strip saying "Hide"
+     grows in the space it leaves. */
+  .swipe {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--divider-color);
+  }
+  .swipe:last-of-type { border-bottom: 0; }
+  .swipe .event {
+    position: relative;
+    border-bottom: 0;
+    touch-action: pan-y;
+    user-select: none;
+    cursor: grab;
+  }
+  .swipe .event.dragging { cursor: grabbing; }
+  .swipe-under {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .swipe-under.left { right: auto; left: 0; }
+  .swipe-under ha-icon { --mdc-icon-size: 18px; flex-shrink: 0; }
+  .swipe.ready .swipe-under {
+    color: var(--text-primary-color, #fff);
+    background: var(--accent);
+  }
+  .swipe.leaving {
+    transition: max-height 0.25s ease 0.15s, opacity 0.25s ease 0.15s;
+    opacity: 0;
+  }
+  .events .footer {
+    margin-top: 4px;
+    text-align: left;
+    background: none;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+  }
+  ha-card.hud .swipe-under { font-family: var(--ha-font-family-heading, inherit); font-style: italic; }
 `;
 
 class BastideAgendaCard extends BastideCard {
@@ -2437,6 +2503,7 @@ class BastideAgendaCard extends BastideCard {
             { name: 'max_events', selector: { number: { min: 1, max: 20, step: 1, mode: 'box' } } },
           ],
         },
+        { name: 'swipe_to_hide', selector: { boolean: {} } },
       ],
       computeLabel: (schema) => (schema.name ? lookup(null, `editor.agenda.${schema.name}`) : undefined),
     };
@@ -2491,12 +2558,17 @@ class BastideAgendaCard extends BastideCard {
     const range = `start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
     try {
       const lists = await Promise.all(calendars.map((id) => this._hass.callApi('GET', `calendars/${id}?${range}`)));
-      this._events = lists.flat().map((event) => ({
-        title: event.summary || '',
-        allDay: Boolean(event.start?.date && !event.start?.dateTime),
-        start: new Date(event.start?.dateTime || `${event.start?.date}T00:00:00`),
-        end: new Date(event.end?.dateTime || `${event.end?.date}T00:00:00`),
-        location: event.location || '',
+      this._events = lists.flatMap((list, index) => list.map((event) => {
+        const startText = event.start?.dateTime || event.start?.date || '';
+        return {
+          // Identifies one occurrence across fetches, for hiding it.
+          key: `${calendars[index]}|${event.uid || event.summary || ''}|${event.recurrence_id || startText}`,
+          title: event.summary || '',
+          allDay: Boolean(event.start?.date && !event.start?.dateTime),
+          start: new Date(event.start?.dateTime || `${event.start?.date}T00:00:00`),
+          end: new Date(event.end?.dateTime || `${event.end?.date}T00:00:00`),
+          location: event.location || '',
+        };
       })).sort((a, b) => a.start - b.start);
       this._error = false;
     } catch (err) {
@@ -2522,13 +2594,25 @@ class BastideAgendaCard extends BastideCard {
     const day = new Intl.DateTimeFormat(locale, { weekday: 'short' });
     const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
     const max = toNumber(config.max_events) || 5;
-    const events = this._events.slice(0, max);
-    if (!events.length) return header + ui.setup(t('empty', { days: toNumber(config.days) || 7 }));
+    const swipe = Boolean(config.swipe_to_hide);
+    const hidden = swipe ? agendaHidden() : {};
+    const visible = this._events.filter((event) => !hidden[event.key]);
+    const hiddenCount = this._events.length - visible.length;
+    const events = visible.slice(0, max);
+    const showAgain = hiddenCount
+      ? `<button type="button" class="footer" data-local="unhide">${escapeHtml(
+        hiddenCount === 1 ? t('hidden_one') : t('hidden_other', { count: hiddenCount }),
+      )}</button>`
+      : '';
+    if (!events.length) {
+      const empty = ui.setup(t('empty', { days: toNumber(config.days) || 7 }));
+      return `${header}${empty}${showAgain ? `<div class="events accent-${accent}">${showAgain}</div>` : ''}`;
+    }
 
     const rows = events.map((event) => {
       const when = event.allDay ? t('all_day') : `${time.format(event.start)} – ${time.format(event.end)}`;
       const detail = event.location ? `${when} · ${event.location}` : when;
-      return `
+      const row = `
         <div class="event">
           <div class="event-date">
             <span class="event-day">${escapeHtml(day.format(event.start).replace('.', ''))}</span>
@@ -2539,8 +2623,136 @@ class BastideAgendaCard extends BastideCard {
             <span class="state">${escapeHtml(detail)}</span>
           </div>
         </div>`;
+      if (!swipe) return row;
+      return `
+        <div class="swipe" data-key="${escapeHtml(event.key)}" data-end="${event.end.getTime()}">
+          <div class="swipe-under"><ha-icon icon="mdi:eye-off-outline"></ha-icon><span>${escapeHtml(t('hide'))}</span></div>
+          ${row}
+        </div>`;
     }).join('');
-    return `${header}<div class="events accent-${accent}">${rows}</div>`;
+    return `${header}<div class="events accent-${accent}">${rows}${showAgain}</div>`;
+  }
+
+  onLocal(action) {
+    if (action !== 'unhide' || !this._events) return;
+    const hidden = agendaHidden();
+    for (const event of this._events) delete hidden[event.key];
+    saveAgendaHidden(hidden);
+    this._renderKey = '';
+    this._render();
+  }
+
+  // Swiping a row sideways past a third of its width hides the event. The
+  // row only follows horizontal moves, so the page still scrolls vertically.
+  _bindSwipe() {
+    if (this._swipeBound) return;
+    this._swipeBound = true;
+    const root = this.shadowRoot;
+    let drag = null;
+    const reset = (wrap, row, under) => {
+      row.style.transition = 'transform 0.2s ease';
+      row.style.transform = '';
+      under.style.transition = 'width 0.2s ease';
+      under.style.width = '0';
+      wrap.classList.remove('ready');
+      row.classList.remove('dragging');
+    };
+    root.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      const wrap = ev.target.closest('.swipe');
+      if (!wrap || wrap.classList.contains('leaving')) return;
+      drag = {
+        wrap,
+        row: wrap.querySelector('.event'),
+        under: wrap.querySelector('.swipe-under'),
+        id: ev.pointerId,
+        x: ev.clientX,
+        y: ev.clientY,
+        dx: 0,
+        active: false,
+      };
+    });
+    root.addEventListener('pointermove', (ev) => {
+      if (!drag || ev.pointerId !== drag.id) return;
+      const dx = ev.clientX - drag.x;
+      const dy = ev.clientY - drag.y;
+      if (!drag.active) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          drag = null;
+          return;
+        }
+        if (Math.abs(dx) < 10) return;
+        drag.active = true;
+        drag.row.setPointerCapture?.(ev.pointerId);
+        drag.row.classList.add('dragging');
+        drag.row.style.transition = 'none';
+        drag.under.style.transition = 'none';
+      }
+      drag.dx = dx;
+      drag.row.style.transform = `translateX(${dx}px)`;
+      drag.under.classList.toggle('left', dx > 0);
+      drag.under.style.width = `${Math.abs(dx)}px`;
+      drag.wrap.classList.toggle('ready', Math.abs(dx) > drag.wrap.offsetWidth / 3);
+    });
+    const end = (ev) => {
+      if (!drag || ev.pointerId !== drag.id) return;
+      const { wrap, row, under, dx, active } = drag;
+      drag = null;
+      if (!active) return;
+      if (ev.type === 'pointercancel' || Math.abs(dx) <= wrap.offsetWidth / 3) {
+        reset(wrap, row, under);
+        return;
+      }
+      // Slide out, fold the row, then redraw without it.
+      const width = wrap.offsetWidth;
+      row.style.transition = 'transform 0.18s ease-in';
+      row.style.transform = `translateX(${dx > 0 ? width : -width}px)`;
+      under.style.transition = 'width 0.18s ease-in';
+      under.style.width = `${width}px`;
+      wrap.style.maxHeight = `${wrap.offsetHeight}px`;
+      requestAnimationFrame(() => {
+        wrap.classList.add('leaving');
+        wrap.style.maxHeight = '0';
+      });
+      const hidden = agendaHidden();
+      hidden[wrap.dataset.key] = Number(wrap.dataset.end) || Date.now() + 24 * 3600 * 1000;
+      saveAgendaHidden(hidden);
+      setTimeout(() => {
+        this._renderKey = '';
+        this._render();
+      }, 420);
+    };
+    root.addEventListener('pointerup', end);
+    root.addEventListener('pointercancel', end);
+  }
+
+  _render() {
+    super._render();
+    if (this._config?.swipe_to_hide) this._bindSwipe();
+  }
+}
+
+// Hidden agenda events, kept in this browser only, as { key: end time (ms) }.
+// Events whose end has passed are forgotten.
+const AGENDA_HIDDEN_KEY = 'bastide-agenda-hidden';
+
+function agendaHidden() {
+  let hidden = {};
+  try {
+    hidden = JSON.parse(localStorage.getItem(AGENDA_HIDDEN_KEY) || '{}') || {};
+  } catch (err) {
+    hidden = {};
+  }
+  const now = Date.now();
+  for (const [key, end] of Object.entries(hidden)) if (!(end > now)) delete hidden[key];
+  return hidden;
+}
+
+function saveAgendaHidden(hidden) {
+  try {
+    localStorage.setItem(AGENDA_HIDDEN_KEY, JSON.stringify(hidden));
+  } catch (err) {
+    // Private browsing or full storage: the event comes back on the next redraw.
   }
 }
 

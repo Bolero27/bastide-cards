@@ -164,6 +164,7 @@ color: violet
 | `days` | `7` | How many days ahead to look. |
 | `max_events` | `5` | How many events to show. |
 | `color` | `violet` | Accent colour. |
+| `swipe_to_hide` | `false` | Swipe an event to the side to hide it. Hidden events are remembered in this browser only, until they end; a link under the list shows them again. Handy for a calendar of upcoming releases. |
 
 ## Camera card
 
