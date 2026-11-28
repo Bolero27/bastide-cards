@@ -10,7 +10,7 @@
  *   4. The cards themselves.
  */
 
-const BASTIDE_VERSION = '0.7.0';
+const BASTIDE_VERSION = '0.7.1';
 const BASTIDE_REPO = 'https://github.com/Bolero27/bastide-cards';
 
 /* ------------------------------------------------------------------------ */
@@ -101,6 +101,9 @@ const STRINGS = {
       verdict_ok: 'Follows its target',
       verdict_off: 'Off over the period',
       verdict_gap: '{value} below target on average',
+      verdict_off_time: 'off {hours} h',
+      verdict_off_gap: 'off {hours} h, {cold} h of it below target',
+      legend_off: 'Off',
       no_data: 'No history yet.',
       log_title: 'What the automation did',
       col_when: 'When',
@@ -374,6 +377,9 @@ const STRINGS = {
       verdict_ok: 'Suit sa consigne',
       verdict_off: 'Arrêté sur la période',
       verdict_gap: 'En moyenne {value} sous la consigne',
+      verdict_off_time: 'arrêté {hours} h',
+      verdict_off_gap: 'arrêté {hours} h, dont {cold} h sous la consigne',
+      legend_off: 'Arrêté',
       no_data: 'Pas encore d’historique.',
       log_title: 'Ce que l’automatisation a fait',
       col_when: 'Quand',
@@ -2783,10 +2789,34 @@ const CHART_STYLES = `
     top: 0;
     bottom: 0;
   }
+  .shade.off, .key-box.off {
+    background: repeating-linear-gradient(135deg,
+      color-mix(in srgb, var(--primary-text-color) 10%, transparent) 0 3px, transparent 3px 7px);
+  }
   .axis-x {
     position: relative;
     height: 16px;
     margin-left: 52px;
+  }
+  .axis-x.two-lines {
+    height: 30px;
+    container-type: inline-size;
+  }
+  .axis-x .tick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 14px;
+    transform: translateX(-50%);
+  }
+  .axis-x .tick > span {
+    position: static;
+  }
+  .axis-x .tick-day {
+    font-weight: 600;
+  }
+  @container (max-width: 260px) {
+    .axis-x .tick.minor { display: none; }
   }
   .pt {
     position: absolute;
@@ -3250,22 +3280,30 @@ class BastideHeatingCard extends BastideCard {
       ${kpi(t('kpi_check'), String(toCheck), '', toCheck ? t('kpi_check_note') : t('kpi_nothing'), 'var(--bc-yellow)')}
     </div>`;
 
-    // Time axis.
+    // Time axis on two lines, so labels never run into each other: the hour,
+    // with the weekday below each midnight (the weekday and day of the month
+    // over 7 days). On narrow cards every other tick is hidden (`.minor`).
     const step = { 24: 3, 48: 6, 168: 24 }[this._hours] || 6;
     const locale = hass.locale?.language || hass.language || 'en';
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+    const dayName = (date) => weekday.format(date).replace('.', '');
     const ticksX = [];
     const first = new Date(start);
     first.setMinutes(0, 0, 0);
     first.setHours(Math.ceil((first.getHours() + (start > first.getTime() ? 1 : 0)) / step) * step);
+    let tickIndex = 0;
     for (let time = first.getTime(); time < end; time += step * 3600000) {
       const date = new Date(time);
-      const label = date.getHours() === 0 || step >= 24
-        ? `${weekday.format(date).replace('.', '')} ${String(date.getHours()).padStart(2, '0')}h`
-        : `${String(date.getHours()).padStart(2, '0')}h`;
-      ticksX.push(`<span style="left: ${leftOf(time)}; transform: translateX(-50%)">${escapeHtml(label)}</span>`);
+      const hour = date.getHours();
+      const days = step >= 24;
+      const top = days ? dayName(date) : `${String(hour).padStart(2, '0')}h`;
+      const bottom = days ? String(date.getDate()) : (hour === 0 ? dayName(date) : '');
+      const minor = days ? tickIndex % 2 === 1 : Math.round(hour / step) % 2 === 1;
+      ticksX.push(`<span class="tick${minor ? ' minor' : ''}" style="left: ${leftOf(time)}">
+        <span>${escapeHtml(top)}</span><span class="tick-day">${escapeHtml(bottom)}</span></span>`);
+      tickIndex += 1;
     }
-    const axisX = `<div class="axis-x" aria-hidden="true">${ticksX.join('')}</div>`;
+    const axisX = `<div class="axis-x two-lines" aria-hidden="true">${ticksX.join('')}</div>`;
 
     // Outdoor chart with the switch-over thresholds.
     const values = outdoor.map((p) => toNumber(p.s)).concat([lowAt(end), highAt(end)]);
@@ -3347,36 +3385,72 @@ class BastideHeatingCard extends BastideCard {
       const rMin = Math.floor(Math.min(...temps)) - 1;
       const rMax = Math.max(rMin + 4, Math.ceil(Math.max(...temps)) + 1);
       const ry = (value) => (1 - (value - rMin) / (rMax - rMin)) * 100;
+      // A line through the spans where `valueOf` gives a value, broken where it gives none.
       const path = (valueOf, stepped) => {
-        const spans = combinedSpans(start, end, [points], ([p]) => (p ? valueOf(p) : null));
-        if (stepped) {
-          return spans.filter((s) => s.value !== null)
-            .map((s, i) => `${i ? 'L' : 'M'}${xOf(s.from).toFixed(1)} ${ry(s.value).toFixed(2)} L${xOf(s.to).toFixed(1)} ${ry(s.value).toFixed(2)}`).join(' ');
-        }
-        return spans.filter((s) => s.value !== null).map((s, i) => `${i ? 'L' : 'M'}${xOf(s.from).toFixed(1)} ${ry(s.value).toFixed(2)}`).join(' ');
+        let previous = null;
+        return combinedSpans(start, end, [points], ([p]) => (p ? valueOf(p) : null)).filter((s) => s.value !== null).map((s) => {
+          const move = !previous || previous.to !== s.from ? 'M' : 'L';
+          previous = s;
+          const from = `${move}${xOf(s.from).toFixed(1)} ${ry(s.value).toFixed(2)}`;
+          return stepped ? `${from} L${xOf(s.to).toFixed(1)} ${ry(s.value).toFixed(2)}` : from;
+        }).join(' ');
       };
+      const isOff = (p) => p?.s === 'off';
+      const isOn = (p) => Boolean(p) && !isOff(p) && isUsable({ state: p.s });
+      const shade = (s, background, extra = '') => `<span class="shade${extra}" style="left: ${leftOf(s.from)};
+        width: ${pct(((s.to - s.from) / span) * 100)}${background ? `; background: ${background}` : ''}"></span>`;
+      const timeWhere = (test) => combinedSpans(start, end, [points], ([p]) => test(p))
+        .reduce((total, s) => total + (s.value ? s.to - s.from : 0), 0);
+
+      // When the room heats. hvac_action is the natural signal (or Versatile
+      // Thermostat's is_device_active, when it is recorded), but some
+      // thermostats driving a heat pump through its own climate entity report
+      // "idle" nearly all the time. When the reported heating covers well under
+      // the time the room asked for heat, that demand is shown instead: the
+      // thermostat heating while the room is below its target.
+      const asksForHeat = (p) => Boolean(p) && ['heat', 'heat_cool', 'auto'].includes(p.s)
+        && currentOf(p) !== null && targetOf(p) !== null && currentOf(p) < targetOf(p);
+      const reportsHeating = (p) => p?.a?.hvac_action === 'heating' || p?.a?.specific_states?.is_device_active === true;
+      const demand = timeWhere(asksForHeat);
+      const heats = demand > 0 && timeWhere(reportsHeating) < demand * 0.25 ? asksForHeat : reportsHeating;
       const heatingColour = item.kind === 'boiler' ? 'var(--bc-boiler)' : 'var(--bc-hp)';
-      const heating = combinedSpans(start, end, [points], ([p]) => (p?.a?.hvac_action === 'heating' ? 'on' : 'off'))
+      const heating = mergeShortSpans(combinedSpans(start, end, [points], ([p]) => (heats(p) ? 'on' : 'off')), 120000)
         .filter((s) => s.value === 'on')
-        .map((s) => `<span class="shade" style="left: ${leftOf(s.from)}; width: ${pct(((s.to - s.from) / span) * 100)}; background: color-mix(in srgb, ${heatingColour} 30%, transparent)"></span>`)
+        .map((s) => shade(s, `color-mix(in srgb, ${heatingColour} 30%, transparent)`))
         .join('');
+      const offShades = combinedSpans(start, end, [points], ([p]) => isOff(p))
+        .filter((s) => s.value)
+        .map((s) => shade(s, '', ' off'))
+        .join('');
+
       // Verdict: how far the room stays below its target while the thermostat
       // is on. Being warmer than the target (sun, mild days) is not a fault.
+      // Long stops are mentioned, with the hours spent at least 0.5° below the
+      // target meanwhile (a room left cold while another source heats the home).
+      const known = (p) => Boolean(p) && currentOf(p) !== null && targetOf(p) !== null;
       let gapTotal = 0;
       let onTime = 0;
-      for (const s of combinedSpans(start, end, [points], ([p]) => (p && p.s !== 'off' && currentOf(p) !== null && targetOf(p) !== null
-        ? Math.max(0, targetOf(p) - currentOf(p)) : null))) {
+      for (const s of combinedSpans(start, end, [points], ([p]) => (isOn(p) && known(p) ? Math.max(0, targetOf(p) - currentOf(p)) : null))) {
         if (s.value === null) continue;
         gapTotal += s.value * (s.to - s.from);
         onTime += s.to - s.from;
       }
       const gap = onTime ? gapTotal / onTime : null;
+      const offTime = timeWhere((p) => isOff(p) && known(p));
+      const coldTime = timeWhere((p) => isOff(p) && known(p) && targetOf(p) - currentOf(p) >= 0.5);
       let verdict = t('verdict_off');
       let flagged = false;
-      if (gap !== null && gap <= 0.5) verdict = t('verdict_ok');
-      if (gap !== null && gap > 0.5) {
-        verdict = t('verdict_gap', { value: temp(gap, 1) });
-        flagged = true;
+      if (gap !== null) {
+        verdict = gap > 0.5 ? t('verdict_gap', { value: temp(gap, 1) }) : t('verdict_ok');
+        flagged = gap > 0.5;
+        if (offTime >= 3600000 && offTime >= 0.1 * (onTime + offTime)) {
+          const hours = formatNumber(hass, offTime / 3600000, 0);
+          const cold = coldTime >= 2 * 3600000 && coldTime >= 0.05 * span;
+          verdict += ` · ${cold
+            ? t('verdict_off_gap', { hours, cold: formatNumber(hass, coldTime / 3600000, 0) })
+            : t('verdict_off_time', { hours })}`;
+          if (cold) flagged = true;
+        }
       }
       return `
         <div class="multiple${flagged ? ' flag' : ''}">
@@ -3388,8 +3462,9 @@ class BastideHeatingCard extends BastideCard {
             height: 120,
             ticks: niceTicks(rMin, rMax, 2).map((v) => ({ value: v, label: formatNumber(hass, v, 0) })),
             yOf: ry,
-            shades: heating,
-            paths: svgPath(path(targetOf, true), 'color-mix(in srgb, var(--primary-text-color) 60%, transparent)', 1.5)
+            shades: offShades + heating,
+            paths: svgPath(path((p) => (isOff(p) ? targetOf(p) : null), true), 'color-mix(in srgb, var(--primary-text-color) 30%, transparent)', 1.5, true)
+              + svgPath(path((p) => (isOff(p) ? null : targetOf(p)), true), 'color-mix(in srgb, var(--primary-text-color) 60%, transparent)', 1.5)
               + svgPath(path(currentOf, false), 'var(--bc-teal)'),
             label: `${name} : ${verdict}`,
           })}
@@ -3403,6 +3478,7 @@ class BastideHeatingCard extends BastideCard {
             <span><span class="key-line" style="background: var(--bc-teal)"></span>${escapeHtml(t('legend_room'))}</span>
             <span><span class="key-line" style="background: color-mix(in srgb, var(--primary-text-color) 60%, transparent)"></span>${escapeHtml(t('legend_target'))}</span>
             <span><span class="key-box" style="background: color-mix(in srgb, var(--bc-hp) 30%, transparent)"></span>${escapeHtml(t('legend_hp'))}</span>
+            <span><span class="key-box off"></span>${escapeHtml(t('legend_off'))}</span>
           </div>
         </div>
         <div class="multiples">${multiples}</div>
