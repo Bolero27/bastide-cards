@@ -15,6 +15,7 @@ All cards share one look, so they sit together naturally on a dashboard. Every c
 | [Media](#media-card) | `custom:bastide-media-card` | What a speaker is playing, with artwork, progress, playback and volume, and a switch between speakers. |
 | [Heating check](#heating-check-card) | `custom:bastide-heating-card` | Is the heating automation doing its job? Outdoor temperature against the thresholds, heat source, rooms against their targets, and a checked log. |
 | [Insulation](#insulation-card) | `custom:bastide-insulation-card` | How the home reacts to cold and heat, with the methods and their sources. |
+| [Layers](#layers-card) | `custom:bastide-layers-card` | Your smart home layer by layer, live: what each thing relies on, and what a failure would take down. |
 
 For a dark, game-HUD look across the whole dashboard, pair the cards with [Bastide Theme](https://github.com/Bolero27/bastide-theme).
 
@@ -278,6 +279,87 @@ rooms:
 | `summer_outdoor_entity` | Another outdoor sensor for the summer. Avoid a heat pump's outdoor unit sensor: it warms up while running. |
 
 These indicators compare rooms and years and show where to look first; they are not a diagnosis. Each one shows how many days or nights it rests on.
+
+## Layers card
+
+Shows how your smart home holds together, from what you touch (at the top) down to the hardware (at the bottom).
+
+- **How it works**: tap an item and everything behind it lights up, layer by layer.
+- **Simulate a failure**: tap an item to make it fail. The failure climbs the layers, and the card lists what stops working, what still works less well, and why.
+- **Live**: items show their value or on/off state. When something really fails, the card names the cause and marks what it affects.
+- **Up to date**: devices that Home Assistant knows about and that are missing from the card are listed, so the map does not go stale.
+
+The layers are described in YAML. A small example:
+
+```yaml
+type: custom:bastide-layers-card
+title: My home
+visible_layers: 1
+layers:
+  - name: At home
+    note: What you touch
+    color: teal
+    groups:
+      - name: Living room
+        items:
+          - id: lamp
+            name: Ceiling lamp
+            entity: light.living_room
+            helped_by: [zigbee]
+            without: The wall switch still works.
+          - id: thermometer
+            name: Thermometer
+            entity: sensor.living_room_temperature
+            needs: [zigbee]
+  - name: Links
+    color: blue
+    groups:
+      - items:
+          - id: zigbee
+            name: Zigbee
+            health: binary_sensor.zigbee_connection
+            needs: [server, stick]
+  - name: Hardware
+    color: steel
+    groups:
+      - items:
+          - id: server
+            name: Server
+            entity: sensor.server_disk_usage
+            health:
+              - entity: sensor.server_disk_usage
+                above: 85
+                level: warn
+          - id: stick
+            name: Zigbee stick
+            needs: [server]
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `layers` | | The layers, from top to bottom. Each has a `name`, an optional `note`, a `color` and `groups`. A group has an optional `name` and `items`. |
+| `title` | Translated | Card title. |
+| `visible_layers` | `1` | How many layers, from the top, are detailed in a simulated failure. The others are summed up in one line. |
+| `check_devices` | `true` | List the devices missing from the card. |
+| `ignore_devices` | | Device names to leave out of that list. `*` matches anything, for example `Backup*`. |
+
+Options of an item:
+
+| Option | Description |
+| --- | --- |
+| `id` | Short name used by `needs` and `helped_by`. |
+| `name`, `short` | Full name, and a shorter one for the map. |
+| `about` | What it is for. |
+| `needs` | Items it cannot work without. If one fails, this one stops. |
+| `helped_by` | Items it works better with. If one fails, this one still works, less well. |
+| `without` | What still works in that case. One text, or one per failed item: `{ internet: "Works at home only." }`. |
+| `entity` | Its entity. Gives the value or the on/off state, and counts as a failure when it is unavailable (media players and people excepted). |
+| `value` | Another entity to show next to the name, or `false` for none. |
+| `health` | Entities that tell whether it works. Binary sensors follow their device class (a *problem* that is on, a *connectivity* that is off). Otherwise use `state`, `above` or `below`. `level: warn` only raises a warning. `false` ignores the entity too. |
+| `update` | Update entities. An arrow shows when one is available. |
+| `watch` | A weak point to keep in mind, listed on the card. |
+| `address`, `link` | Shown in its details. |
+| `covers` | Names of other devices this item stands for, so they are not listed as missing. |
 
 ## Style
 

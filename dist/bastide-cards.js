@@ -10,7 +10,7 @@
  *   4. The cards themselves.
  */
 
-const BASTIDE_VERSION = '0.8.0';
+const BASTIDE_VERSION = '0.9.0';
 const BASTIDE_REPO = 'https://github.com/Bolero27/bastide-cards';
 
 /* ------------------------------------------------------------------------ */
@@ -238,6 +238,40 @@ const STRINGS = {
       missing: 'Entity not found',
       toggle: 'Turn {name} on or off',
     },
+    layers: {
+      title: 'How it all works',
+      setup: 'Describe your home in YAML: layers, groups, and what each item needs. See the README for an example.',
+      works: 'How it works',
+      failure: 'Simulate a failure',
+      works_hint: 'Tap an item to see everything behind it, layer by layer.',
+      failure_hint: 'Tap an item to make it fail. The failure climbs the layers.',
+      fine: 'All good',
+      weak: 'Running, with a warning',
+      down_one: '{name} is not working',
+      down: '{count} failures right now',
+      touched_one: 'Affects one other item',
+      touched: 'Affects {count} other items',
+      watch: 'Keep an eye on',
+      update: 'Update available',
+      updates: 'Updates available',
+      unmapped: 'Devices not on this card',
+      missing: 'Entities not found',
+      notes: 'Details and notes',
+      close: 'Close',
+      address: 'Address',
+      link: 'Page',
+      behind: 'What is behind it',
+      serves: 'Directly used by',
+      what_if: 'What if it fails?',
+      failed: '{name} fails',
+      trace_hint: 'Tap a line to see the path of the failure.',
+      unseen: 'Nothing you would notice right away.',
+      alone: 'Nothing else is affected.',
+      stops: 'Stops working',
+      weaker: 'Still works, less well',
+      because: 'Because of: {path}',
+      technical: 'Behind the scenes',
+    },
     editor: {
       presence: {
         entity: 'Presence modes (input_select or select)',
@@ -273,6 +307,12 @@ const STRINGS = {
         color: 'Colour',
         browse_path: 'Page to choose music (optional)',
         browse_path_help: 'A path starting with /, for example the panel of your music app. Adds a button at the bottom of the card.',
+      },
+      layers: {
+        title: 'Title',
+        check_devices: 'List the devices missing from the card',
+        layers: 'Layers, from what you touch down to the hardware',
+        layers_help: 'See the README for every option.',
       },
       colors: {
         orange: 'Orange', blue: 'Blue', pink: 'Pink', violet: 'Violet',
@@ -518,6 +558,40 @@ const STRINGS = {
       missing: 'Entité introuvable',
       toggle: 'Allumer ou éteindre {name}',
     },
+    layers: {
+      title: 'Comment tout fonctionne',
+      setup: 'Décrivez votre maison en YAML : les étages, les groupes, et ce dont chaque élément a besoin. Voir l’exemple du README.',
+      works: 'Comment ça marche',
+      failure: 'Simuler une panne',
+      works_hint: 'Touchez un élément pour voir tout ce qu’il y a derrière, étage par étage.',
+      failure_hint: 'Touchez un élément pour le mettre en panne. La panne remonte les étages.',
+      fine: 'Tout va bien',
+      weak: 'Ça marche, avec une alerte',
+      down_one: '{name} ne marche plus',
+      down: '{count} pannes en cours',
+      touched_one: 'Touche un autre élément',
+      touched: 'Touche {count} autres éléments',
+      watch: 'À surveiller',
+      update: 'Mise à jour disponible',
+      updates: 'Mises à jour disponibles',
+      unmapped: 'Appareils absents de la carte',
+      missing: 'Entités introuvables',
+      notes: 'Détails et points à surveiller',
+      close: 'Fermer',
+      address: 'Adresse',
+      link: 'Page',
+      behind: 'Ce qu’il y a derrière',
+      serves: 'Sert directement à',
+      what_if: 'Et si ça tombe ?',
+      failed: '{name} en panne',
+      trace_hint: 'Touchez une ligne pour voir par où passe la panne.',
+      unseen: 'Rien de visible tout de suite.',
+      alone: 'Rien d’autre n’est touché.',
+      stops: 'Ne marche plus',
+      weaker: 'Marche encore, en moins bien',
+      because: 'À cause de : {path}',
+      technical: 'Touché dans la technique',
+    },
     editor: {
       presence: {
         entity: 'Modes de présence (input_select ou select)',
@@ -553,6 +627,12 @@ const STRINGS = {
         color: 'Couleur',
         browse_path: 'Page pour choisir la musique (facultatif)',
         browse_path_help: 'Un chemin commençant par /, par exemple le panneau de votre appli de musique. Ajoute un bouton en bas de la carte.',
+      },
+      layers: {
+        title: 'Titre',
+        check_devices: 'Lister les appareils absents de la carte',
+        layers: 'Étages, de ce que vous touchez jusqu’au matériel',
+        layers_help: 'Toutes les options sont dans le README.',
       },
       colors: {
         orange: 'Orange', blue: 'Bleu', pink: 'Rose', violet: 'Violet',
@@ -4402,6 +4482,12 @@ class BastideNavCard extends BastideCard {
 
   connectedCallback() {
     super.connectedCallback();
+    // Lets other cards keep their own bottom panels above this bar.
+    this._phone = window.matchMedia('(max-width: 600px)');
+    this._onPhone = () => document.documentElement.style.setProperty(
+      '--bastide-bottom-bar', this._phone.matches && this._config?.mobile === 'bottom' ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px');
+    this._phone.addEventListener('change', this._onPhone);
+    this._onPhone();
     if (!this._onLocation) {
       this._onLocation = () => {
         this._renderKey = '';
@@ -4413,6 +4499,8 @@ class BastideNavCard extends BastideCard {
   }
 
   disconnectedCallback() {
+    this._phone?.removeEventListener('change', this._onPhone);
+    document.documentElement.style.removeProperty('--bastide-bottom-bar');
     if (this._onLocation) {
       window.removeEventListener('location-changed', this._onLocation);
       window.removeEventListener('popstate', this._onLocation);
@@ -4853,6 +4941,758 @@ class BastideMediaCard extends BastideCard {
 }
 
 /* ------------------------------------------------------------------------ */
+/* 4k. Layers card                                                          */
+/* ------------------------------------------------------------------------ */
+
+// Binary sensor classes that mean trouble when they are on, or off.
+const TROUBLE_WHEN_ON = ['problem', 'safety', 'battery', 'smoke', 'gas', 'carbon_monoxide', 'moisture', 'tamper'];
+const TROUBLE_WHEN_OFF = ['connectivity', 'running'];
+// These go unavailable when they are simply switched off or away.
+const NEVER_TROUBLE = ['media_player', 'device_tracker', 'person', 'notify'];
+const LAMP_DOMAINS = ['light', 'switch', 'input_boolean', 'fan', 'climate', 'media_player'];
+const VALUE_DOMAINS = ['sensor', 'climate', 'input_select', 'select', 'input_number', 'number'];
+// Above this many links, a failure is drawn one path at a time.
+const MAX_LINKS = 14;
+
+const LAYERS_STYLES = `
+  ha-card.layers-card { overflow: clip; }
+  .layers-root { container: layers / inline-size; }
+  .layers {
+    --bg: var(--ha-card-background, var(--card-background-color, #fff));
+    --bad: var(--error-color, #db4437);
+    --low: var(--bc-yellow);
+    --node: color-mix(in srgb, var(--primary-text-color) 8%, var(--bg));
+    --quiet: color-mix(in srgb, var(--primary-text-color) 48%, var(--bg));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .map { position: relative; min-width: 0; }
+  .links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .links path { fill: none; stroke-width: 2; opacity: var(--o, 0.9); }
+  .links path.soft { stroke-dasharray: 3 6; }
+  .links.go path { opacity: 0; animation: bc-link 0.25s ease-out forwards; }
+  @keyframes bc-link { to { opacity: var(--o, 0.9); } }
+  .layer {
+    display: grid;
+    gap: 8px;
+    padding: 14px 0 16px;
+  }
+  .layer + .layer { border-top: 1px solid var(--divider-color); }
+  .layer-name {
+    position: relative;
+    margin: 0;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .layer-name small {
+    margin-left: 8px;
+    font-size: 13px;
+    line-height: 17px;
+    font-weight: 400;
+    color: var(--secondary-text-color);
+  }
+  .groups { display: flex; flex-wrap: wrap; gap: 12px 22px; min-width: 0; }
+  .group h4 {
+    position: relative;
+    width: fit-content;
+    margin: 0 0 5px;
+    padding-right: 6px;
+    background: var(--bg);
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--secondary-text-color);
+  }
+  .nodes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .node {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 5px 11px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--node);
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 500;
+    white-space: nowrap;
+    scroll-margin: 80px 0 calc(46vh + var(--bastide-bottom-bar, 0px));
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    transition-delay: calc(var(--d, 0) * 70ms);
+  }
+  .node:hover { border-color: var(--accent); }
+  .node .lamp { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--quiet); box-sizing: border-box; }
+  .node .lamp.on { border-color: var(--accent); background: var(--accent); }
+  .node .val { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .node .up { color: var(--bc-green); --mdc-icon-size: 16px; display: inline-flex; }
+  .node .mark { width: 7px; height: 7px; background: var(--bc-yellow); transform: rotate(45deg); }
+  .focus .node:not(.on, .sel, .down, .low, .start) { background: color-mix(in srgb, var(--primary-text-color) 4%, var(--bg)); color: var(--quiet); }
+  .focus .node:not(.on, .sel, .down, .low, .start) > :not(.txt) { opacity: 0.45; }
+  .focus .node.use { border-color: var(--divider-color); color: var(--primary-text-color); }
+  .node.on { background: var(--accent); color: var(--bc-on-accent); }
+  .node.low { border: 1px dashed var(--low); color: var(--low); }
+  .node.down { background: var(--bad); color: var(--bg); }
+  .node.sel, .node.start { background: var(--primary-text-color); color: var(--bg); }
+  .node.start { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--bad); }
+  .node:is(.on, .down, .sel, .start) :is(.val, .up) { color: inherit; }
+  .node:is(.on, .down, .sel, .start) .lamp { border-color: currentColor; }
+  .node:is(.on, .down, .sel, .start) .lamp.on { background: currentColor; }
+  .node:is(.on, .down, .start, .sel) .mark { background: currentColor; }
+  .traced .node:not(.trace) {
+    background: color-mix(in srgb, var(--primary-text-color) 4%, var(--bg)) !important;
+    border-color: transparent;
+    color: var(--quiet);
+  }
+
+  .side { position: relative; min-width: 0; font-size: 14px; line-height: 20px; scrollbar-width: thin; }
+  ha-card:is(.dark, .hud) .side { color-scheme: dark; }
+  .side h3 {
+    margin: 0 36px 8px 0;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+    color: var(--accent, var(--primary-text-color));
+    text-wrap: balance;
+  }
+  .side h4 { margin: 18px 0 4px; font-size: 15px; line-height: 20px; font-weight: 600; }
+  .side h4.bad { color: var(--bad); }
+  .side h4.warn { color: var(--low); }
+  .side p { margin: 0 0 10px; }
+  .side .soft-text, .side small { font-size: 13px; line-height: 18px; color: var(--secondary-text-color); }
+  .side a { color: var(--primary-color); }
+  .side .tip { padding: 10px 12px; background: var(--node); }
+  .side .tip b { color: var(--low); font-weight: 600; }
+  .close {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary-text-color);
+    --mdc-icon-size: 20px;
+  }
+  .close:hover { color: var(--primary-text-color); }
+  .case { display: block; width: 100%; padding: 8px 0; }
+  .case + .case, .part + .part { border-top: 1px solid var(--divider-color); }
+  .case b { display: block; font-weight: 600; }
+  .case small { display: block; }
+  .case:hover b, .case[aria-pressed="true"] b { color: var(--case, var(--primary-color)); }
+  .fact { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 6px 0; }
+  .fact + .fact { border-top: 1px solid var(--divider-color); }
+  .fact span:first-child { color: var(--secondary-text-color); }
+  .fact span:last-child { font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+  .fact.bad span:last-child { color: var(--bad); }
+  .fact.warn span:last-child { color: var(--low); }
+  button.fact:hover span { color: var(--primary-text-color); }
+  .part { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 6px 0; }
+  .part > b { font-weight: 500; color: var(--accent); }
+  .go-to { text-decoration: underline; text-decoration-color: var(--divider-color); text-underline-offset: 3px; }
+  .go-to:hover { text-decoration-color: currentColor; }
+  .act {
+    min-height: 40px;
+    margin-top: 14px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--node);
+    font-weight: 600;
+  }
+  .act.alert { background: var(--bad); color: var(--bg); }
+  .act:hover { filter: brightness(1.12); }
+
+  /* Narrow: the summary sits above the map; a selection slides to the bottom. */
+  .side.idle { order: -1; }
+  .side.idle .notes:not(.open) { display: none; }
+  .side.picked {
+    position: sticky;
+    z-index: 2;
+    bottom: var(--bastide-bottom-bar, 0px);
+    box-sizing: border-box;
+    max-height: 44vh;
+    overflow: auto;
+    margin: 0 -16px -16px;
+    padding: 16px;
+    background: var(--bg);
+    border-top: 2px solid var(--divider-color);
+  }
+  .side.picked .close { top: 8px; right: 8px; }
+
+  @container layers (min-width: 600px) {
+    .layer { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; }
+    .layer-name small { display: block; margin: 3px 0 0; }
+  }
+  @container layers (min-width: 900px) {
+    .node { min-height: 30px; padding: 5px 9px; }
+    .nodes { gap: 5px; }
+    .groups:not(.wrap) { display: grid; grid-template-columns: var(--cols); gap: 0 14px; }
+    .groups.single .nodes { justify-content: space-between; }
+  }
+  @container layers (min-width: 1100px) {
+    .layers { grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
+    .layer { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px 0 14px; }
+    .layer-name small { display: inline; margin: 0 0 0 8px; }
+    .side, .side.idle, .side.picked {
+      order: 0;
+      position: sticky;
+      top: 72px;
+      bottom: auto;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow: auto;
+      margin: 0;
+      padding: 4px 0 4px 20px;
+      border-top: 0;
+      border-left: 1px solid var(--divider-color);
+    }
+    .side .close, .side.picked .close { top: -4px; right: 0; }
+    .side.idle .notes:not(.open) { display: block; }
+    .notes-toggle { display: none; }
+  }
+  @container layers (min-width: 1280px) {
+    .layer { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; }
+    .layer-name small { display: block; margin: 3px 0 0; }
+  }
+
+  ha-card.hud .node { border-radius: 0; }
+  ha-card.hud .act { border-radius: 0; transform: skewX(-12deg); }
+  ha-card.hud .act > span { display: inline-block; transform: skewX(12deg); }
+  ha-card.hud :is(.layer-name, .side h3, .side h4, .act) {
+    font-family: var(--ha-font-family-heading, inherit);
+    font-style: italic;
+    font-weight: 700;
+  }
+  ha-card.hud .layer-name { font-size: 22px; line-height: 23px; }
+  ha-card.hud .layer-name small { font-family: var(--ha-font-family-body, inherit); font-style: normal; }
+  ha-card.hud .side h3 { font-size: 28px; line-height: 30px; }
+  ha-card.hud .side h4 { font-size: 19px; }
+  ha-card.hud .act { font-size: 17px; }
+`;
+
+class BastideLayersCard extends BastideCard {
+  static get styles() {
+    return LAYERS_STYLES;
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        { name: 'title', selector: { text: {} } },
+        { name: 'check_devices', selector: { boolean: {} } },
+        { name: 'layers', selector: { object: {} } },
+      ],
+      computeLabel: (schema) => (schema.name ? lookup(null, `editor.layers.${schema.name}`) : undefined),
+      computeHelper: (schema) => lookup(null, `editor.layers.${schema.name}_help`),
+    };
+  }
+
+  static getStubConfig() {
+    return {
+      check_devices: false,
+      layers: [
+        { name: 'At home', color: 'teal', groups: [{ name: 'Living room', items: [
+          { id: 'lamp', name: 'Lamp', helped_by: ['zigbee'], without: 'The wall switch still works.' },
+          { id: 'sensor', name: 'Thermometer', needs: ['zigbee'] }] }] },
+        { name: 'Links', color: 'blue', groups: [{ items: [{ id: 'zigbee', name: 'Zigbee', needs: ['server', 'stick'] }] }] },
+        { name: 'Hardware', color: 'steel', groups: [{ items: [{ id: 'server', name: 'Server' }, { id: 'stick', name: 'Zigbee stick', needs: ['server'] }] }] },
+      ],
+    };
+  }
+
+  constructor() {
+    super();
+    this._mode = 'works';
+    this._picked = null;
+    this._traced = null;
+  }
+
+  setConfig(config) {
+    if (config && config.layers !== undefined && !Array.isArray(config.layers)) {
+      throw new Error('layers must be a list');
+    }
+    this._index(config || {});
+    super.setConfig(config);
+  }
+
+  getCardSize() {
+    return 4 + (this._config?.layers?.length || 0) * 2;
+  }
+
+  getGridOptions() {
+    return { columns: 'full', min_columns: 12 };
+  }
+
+  edgeAccent() {
+    return this._layers[0]?.accent || 'teal';
+  }
+
+  cardClasses() {
+    return ['layers-card'];
+  }
+
+  // Turns the configuration into a flat list of nodes linked by their needs.
+  _index(config) {
+    const list = (value) => (value === undefined || value === null || value === false ? [] : [].concat(value));
+    const nodes = new Map();
+    this._layers = list(config.layers).map((layer, depth) => {
+      const accent = accentName(layer?.color, ACCENTS[(depth * 3 + 4) % ACCENTS.length]);
+      const groups = list(layer?.groups).map((group) => ({
+        name: group?.name || '',
+        items: list(group?.items).filter((item) => item && (item.id || item.name)).map((item) => {
+          const id = String(item.id || item.name);
+          if (nodes.has(id)) throw new Error(`Duplicate id in layers: ${id}`);
+          const node = {
+            ...item,
+            id,
+            name: String(item.name || id),
+            short: String(item.short || item.name || id),
+            needs: list(item.needs).map(String),
+            helps: list(item.helped_by).map(String),
+            updates: list(item.update),
+            covers: list(item.covers),
+            // The entity itself only counts as trouble when it is unavailable.
+            checks: [
+              ...(item.entity && item.health !== false && !NEVER_TROUBLE.includes(item.entity.split('.')[0])
+                ? [{ entity: item.entity, only: 'unavailable' }] : []),
+              ...list(item.health).map((check) => (typeof check === 'string' ? { entity: check } : check)),
+            ],
+            accent,
+            depth,
+          };
+          nodes.set(id, node);
+          return node;
+        }),
+      }));
+      return { name: layer?.name || '', note: layer?.note || '', accent, groups };
+    });
+    for (const node of nodes.values()) {
+      for (const need of this._needs(node)) {
+        if (!nodes.has(need)) throw new Error(`Unknown id in "${node.id}": ${need}`);
+      }
+    }
+    this._nodes = nodes;
+    if (!nodes.has(this._picked)) this._picked = null;
+  }
+
+  _needs(node) {
+    return [...node.needs, ...node.helps];
+  }
+
+  watchedEntities() {
+    const ids = new Set();
+    for (const node of this._nodes.values()) {
+      for (const id of [node.entity, node.value, ...node.updates, ...node.checks.map((c) => c.entity)]) {
+        if (typeof id === 'string') ids.add(id);
+      }
+    }
+    return [...ids];
+  }
+
+  /* ---- Live state ---- */
+
+  _check(check) {
+    const stateObj = this._hass.states[check.entity];
+    if (!stateObj) return null;
+    const { state, attributes = {} } = stateObj;
+    let bad = state === 'unavailable';
+    if (!bad && !check.only && state !== 'unknown') {
+      const number = toNumber(state);
+      if (check.state !== undefined) bad = [].concat(check.state).map(String).includes(state);
+      else if (check.above !== undefined || check.below !== undefined) {
+        bad = number !== null && ((check.above !== undefined && number > check.above) || (check.below !== undefined && number < check.below));
+      } else if (TROUBLE_WHEN_ON.includes(attributes.device_class)) bad = state === 'on';
+      else if (TROUBLE_WHEN_OFF.includes(attributes.device_class)) bad = state === 'off';
+    }
+    return bad ? (check.level === 'warn' ? 'warn' : 'down') : 'ok';
+  }
+
+  // 'down', 'warn' or 'ok': the worst of the node's own signals.
+  _health(node) {
+    const found = node.checks.map((check) => this._check(check));
+    return ['down', 'warn'].find((level) => found.includes(level)) || 'ok';
+  }
+
+  _value(node) {
+    if (node.value === false) return '';
+    const id = node.value || (VALUE_DOMAINS.includes(node.entity?.split('.')[0]) ? node.entity : null);
+    const stateObj = id ? this._hass.states[id] : null;
+    if (!isUsable(stateObj)) return '';
+    if (id.startsWith('climate.')) {
+      const now = toNumber(stateObj.attributes.current_temperature);
+      return now === null ? '' : formatTemperature(this._hass, now, this._hass.config?.unit_system?.temperature || '°C');
+    }
+    const number = toNumber(stateObj.state);
+    if (number === null) return formatState(this._hass, stateObj);
+    const unit = stateObj.attributes.unit_of_measurement;
+    const text = formatNumber(this._hass, Math.round(number * 10) / 10);
+    return unit ? `${text} ${unit}` : text;
+  }
+
+  _lamp(node) {
+    if (!LAMP_DOMAINS.includes(node.entity?.split('.')[0])) return '';
+    const stateObj = this._hass.states[node.entity];
+    if (!isUsable(stateObj)) return '';
+    return `<span class="lamp${IDLE_STATES.includes(stateObj.state) ? '' : ' on'}"></span>`;
+  }
+
+  // Devices Home Assistant knows about that no node refers to.
+  _unmapped() {
+    const { devices, entities } = this._hass;
+    if (this._config.check_devices === false || !devices || !entities) return [];
+    const same = (pattern, text) => new RegExp(`^${String(pattern).replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`, 'i').test(text);
+    const patterns = [...[].concat(this._config.ignore_devices || []), ...[...this._nodes.values()].flatMap((node) => node.covers)];
+    const mapped = new Set(this.watchedEntities().map((id) => entities[id]?.device_id));
+    const alive = new Set(Object.values(entities).filter((entity) => !entity.hidden).map((entity) => entity.device_id));
+    return Object.values(devices)
+      .filter((device) => device.entry_type !== 'service' && !device.disabled_by && alive.has(device.id) && !mapped.has(device.id))
+      .map((device) => device.name_by_user || device.name || device.id)
+      .filter((name) => !patterns.some((pattern) => same(pattern, name)))
+      .sort((a, b) => a.localeCompare(b));
+  }
+
+  /* ---- Dependencies ---- */
+
+  // Everything a node relies on, with its distance.
+  _behind(id) {
+    const seen = new Map([[id, 0]]);
+    const todo = [id];
+    while (todo.length) {
+      const here = todo.shift();
+      for (const need of this._needs(this._nodes.get(here))) {
+        if (seen.has(need)) continue;
+        seen.set(need, seen.get(here) + 1);
+        todo.push(need);
+      }
+    }
+    return seen;
+  }
+
+  // A failure climbs the layers. A node stops when something it needs stops.
+  // It only gets weaker when something that helps it stops, or when something
+  // it needs gets weaker.
+  _outage(starts) {
+    const hit = new Map(starts.map((id) => [id, { level: 2, steps: 0 }]));
+    let again = true;
+    while (again) {
+      again = false;
+      for (const node of this._nodes.values()) {
+        if (starts.includes(node.id)) continue;
+        const first = (ids, level) => ids.filter((id) => hit.get(id)?.level === level)
+          .sort((a, b) => hit.get(a).steps - hit.get(b).steps)[0];
+        let level = 2;
+        let by = first(node.needs, 2);
+        if (!by) {
+          level = 1;
+          by = first(node.helps, 2) || first(node.needs, 1);
+        }
+        if (by && (hit.get(node.id)?.level || 0) < level) {
+          hit.set(node.id, { level, by, steps: hit.get(by).steps + 1 });
+          again = true;
+        }
+      }
+    }
+    return hit;
+  }
+
+  _path(hit, id) {
+    const path = [];
+    for (let at = hit.get(id)?.by; at; at = hit.get(at).by) path.unshift(at);
+    return path;
+  }
+
+  // What still works, from the `without` text: one text, or one per cause.
+  _left(node, hit) {
+    if (!node.without) return '';
+    if (typeof node.without === 'string') return node.without;
+    const cause = Object.keys(node.without).find((id) => hit.get(id)?.level === 2);
+    return cause ? String(node.without[cause]) : '';
+  }
+
+  /* ---- Actions ---- */
+
+  onLocal(action) {
+    const at = action.indexOf(':');
+    const [kind, value] = [action.slice(0, at), action.slice(at + 1)];
+    if (kind === 'mode') {
+      this._mode = value;
+      this._traced = null;
+    } else if (kind === 'pick') {
+      this._picked = value && value !== this._picked ? value : null;
+      this._traced = null;
+    } else if (kind === 'explain') {
+      this._mode = 'failure';
+      this._picked = value;
+      this._traced = null;
+    } else if (kind === 'trace') this._traced = this._traced === value ? null : value;
+    else if (kind === 'notes') this._notes = !this._notes;
+    this._fresh = true;
+    this._render();
+    this._fresh = false;
+    if ((kind === 'pick' || kind === 'explain') && this._picked) {
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      this.shadowRoot.querySelector('.node.sel, .node.start')?.scrollIntoView({ block: 'nearest', behavior });
+    }
+  }
+
+  disconnectedCallback() {
+    this._observer?.disconnect();
+  }
+
+  // The pack redraws a whole card at once: keep the place in the side panel,
+  // and the keyboard focus, then draw the links over the new layout.
+  _render() {
+    const root = this.shadowRoot;
+    const scroll = this._fresh ? 0 : root.querySelector('.side')?.scrollTop;
+    const focus = root.activeElement?.dataset?.local;
+    super._render();
+    if (scroll) root.querySelector('.side').scrollTop = scroll;
+    if (focus) [...root.querySelectorAll('[data-local]')].find((el) => el.dataset.local === focus)?.focus({ preventScroll: true });
+    const map = root.querySelector('.map');
+    if (!map || !this.isConnected) return;
+    this._drawLinks(this._fresh);
+    this._observer = this._observer || new ResizeObserver(() => this._drawLinks(false));
+    this._observer.disconnect();
+    this._observer.observe(map);
+  }
+
+  /* ---- Drawing ---- */
+
+  renderContent() {
+    const title = this._config.title || this.t('layers.title');
+    const accent = this.edgeAccent();
+    if (!this._nodes.size) return ui.header({ icon: 'mdi:layers-triple', title, accent }) + ui.setup(this.t('layers.setup'));
+    const seg = (mode) => `<button type="button" class="seg${this._mode === mode ? ' active' : ''}" aria-pressed="${this._mode === mode}"
+      data-local="mode:${mode}"><span>${escapeHtml(this.t(`layers.${mode}`))}</span></button>`;
+    const header = ui.header({ icon: 'mdi:layers-triple', title, accent });
+    this._links = [];
+    const marks = new Map();
+    const side = this._picked
+      ? (this._mode === 'failure' ? this._failurePanel(marks) : this._worksPanel(marks))
+      : this._idlePanel(marks);
+    const classes = [this._picked ? 'focus' : '', this._traced ? 'traced' : ''].join(' ');
+    return `${header}
+      <div class="segmented accent-${this._mode === 'failure' ? 'pink' : accent}">${seg('works')}${seg('failure')}</div>
+      <div class="layers-root"><div class="layers">
+        <div class="map ${classes}"><svg class="links" aria-hidden="true"></svg>${this._layers.map((layer) => this._layerHtml(layer, marks)).join('')}</div>
+        <aside class="side ${this._picked ? 'picked' : 'idle'}" aria-live="polite">${side}</aside>
+      </div></div>`;
+  }
+
+  _layerHtml(layer, marks) {
+    const weight = (group) => Math.max(90, group.items.reduce((sum, node) => sum + 32 + 7 * (node.short.length + this._value(node).length), 0));
+    const cols = layer.groups.map((group) => `minmax(min-content, ${weight(group)}fr)`).join(' ');
+    return `
+      <section class="layer accent-${layer.accent}">
+        <h3 class="layer-name">${escapeHtml(layer.name)}${layer.note ? `<small>${escapeHtml(layer.note)}</small>` : ''}</h3>
+        <div class="groups${layer.groups.length === 1 ? ' single' : ''}" style="--cols: ${cols}">${layer.groups.map((group) => `
+          <div class="group">${group.name ? `<h4>${escapeHtml(group.name)}</h4>` : ''}
+            <div class="nodes">${group.items.map((node) => this._nodeHtml(node, marks.get(node.id))).join('')}</div>
+          </div>`).join('')}</div>
+      </section>`;
+  }
+
+  _nodeHtml(node, mark = {}) {
+    const value = this._value(node);
+    const update = node.updates.some((id) => this._hass.states[id]?.state === 'on');
+    const pressed = this._picked === node.id;
+    return `<button type="button" class="node ${mark.cls || ''}" style="--d: ${mark.delay || 0}" data-node="${escapeHtml(node.id)}"
+      data-local="pick:${escapeHtml(node.id)}" aria-pressed="${pressed}">${node.watch ? '<span class="mark"></span>' : ''}${this._lamp(node)}<span class="txt">${escapeHtml(node.short)}</span>${
+      value ? `<span class="val">${escapeHtml(value)}</span>` : ''}${
+      update ? `<span class="up" title="${escapeHtml(this.t('layers.update'))}"><ha-icon icon="mdi:arrow-up-bold"></ha-icon></span>` : ''}</button>`;
+  }
+
+  _names(ids) {
+    return ids.map((id) => `<button type="button" class="go-to" data-local="pick:${escapeHtml(id)}">${escapeHtml(this._nodes.get(id).name)}</button>`).join(', ');
+  }
+
+  _close() {
+    return `<button type="button" class="close" data-local="pick:" aria-label="${escapeHtml(this.t('layers.close'))}"><ha-icon icon="mdi:close"></ha-icon></button>`;
+  }
+
+  // Nothing selected: is everything fine right now?
+  _idlePanel(marks) {
+    const nodes = [...this._nodes.values()];
+    const down = nodes.filter((node) => this._health(node) === 'down');
+    const warn = nodes.filter((node) => this._health(node) === 'warn');
+    const hit = this._outage(down.map((node) => node.id));
+    for (const [id, { level }] of hit) marks.set(id, { cls: down.some((node) => node.id === id) ? 'down' : 'low', level });
+    for (const node of warn) if (!marks.has(node.id)) marks.set(node.id, { cls: 'low' });
+    const colon = languageOf(this._hass) === 'fr' ? ' : ' : ': ';
+    const why = (node) => node.checks.filter((check) => ['down', 'warn'].includes(this._check(check)))
+      .map((check) => `${this._hass.states[check.entity].attributes?.friendly_name || check.entity}${colon}${formatState(this._hass, this._hass.states[check.entity])}`).join(', ');
+    // A failure explained by another one is a symptom: only list the causes.
+    const causes = down.filter((node) => {
+      const behind = this._behind(node.id);
+      return !down.some((other) => other !== node && behind.has(other.id));
+    });
+    const cases = (list, action, colour) => list.map((node) => {
+      const touched = action === 'explain' ? this._outage([node.id]).size - 1 : 0;
+      return `<button type="button" class="case" style="--case: var(--${colour})" data-local="${action}:${escapeHtml(node.id)}"><b>${escapeHtml(node.name)}</b>
+        <small>${escapeHtml(why(node))}${touched ? `<br>${escapeHtml(this.t(touched === 1 ? 'layers.touched_one' : 'layers.touched', { count: touched }))}` : ''}</small></button>`;
+    }).join('');
+    const watch = nodes.filter((node) => node.watch);
+    const missing = this.watchedEntities().filter((id) => !this._hass.states[id]);
+    const unmapped = this._unmapped();
+    const updates = nodes.filter((node) => node.updates.some((id) => this._hass.states[id]?.state === 'on'));
+    const notes = [
+      watch.length ? `<h4>${escapeHtml(this.t('layers.watch'))} (${watch.length})</h4>${watch.map((node) => `
+        <button type="button" class="case" style="--case: var(--low)" data-local="pick:${escapeHtml(node.id)}"><b>${escapeHtml(node.name)}</b><small>${escapeHtml(node.watch)}</small></button>`).join('')}` : '',
+      updates.length ? `<h4>${escapeHtml(this.t('layers.updates'))} (${updates.length})</h4><p class="soft-text">${this._names(updates.map((node) => node.id))}</p>` : '',
+      unmapped.length ? `<h4>${escapeHtml(this.t('layers.unmapped'))} (${unmapped.length})</h4><p class="soft-text">${escapeHtml(unmapped.join(', '))}</p>` : '',
+      missing.length ? `<h4>${escapeHtml(this.t('layers.missing'))} (${missing.length})</h4><p class="soft-text">${escapeHtml(missing.join(', '))}</p>` : '',
+    ].filter(Boolean);
+    const accent = down.length ? 'pink' : warn.length ? 'yellow' : 'green';
+    const headline = causes.length
+      ? this.t(causes.length === 1 ? 'layers.down_one' : 'layers.down', { count: causes.length, name: causes[0].name })
+      : this.t(warn.length ? 'layers.weak' : 'layers.fine');
+    return `${ui.status({ headline, reason: this.t(`layers.${this._mode}_hint`), accent })}
+      ${cases(causes, 'explain', 'bad')}${cases(warn, 'pick', 'low')}
+      ${notes.length ? `<button type="button" class="act notes-toggle" data-local="notes:" aria-expanded="${Boolean(this._notes)}"><span>${escapeHtml(this.t('layers.notes'))}</span></button>
+        <div class="notes${this._notes ? ' open' : ''}">${notes.join('')}</div>` : ''}`;
+  }
+
+  // What stands behind the selected node, layer by layer.
+  _worksPanel(marks) {
+    const node = this._nodes.get(this._picked);
+    const behind = this._behind(node.id);
+    const users = [...this._nodes.values()].filter((other) => this._needs(other).includes(node.id));
+    for (const other of users) marks.set(other.id, { cls: 'use' });
+    for (const [id, steps] of behind) marks.set(id, { cls: id === node.id ? 'sel' : 'on', delay: steps });
+    // Skip a direct link when a longer path already leads there.
+    const reach = new Map([...behind.keys()].map((id) => [id, this._behind(id)]));
+    for (const [id, steps] of behind) {
+      const from = this._nodes.get(id);
+      const needs = this._needs(from);
+      for (const need of needs) {
+        if (needs.some((other) => other !== need && reach.get(other).has(need))) continue;
+        this._links.push({ from: id, to: need, soft: from.helps.includes(need), colour: `--bc-${this._nodes.get(need).accent}`, steps });
+      }
+    }
+    if (users.length < MAX_LINKS) {
+      for (const other of users) {
+        if (!behind.has(other.id)) this._links.push({ from: other.id, to: node.id, soft: other.helps.includes(node.id), colour: '--divider-color', steps: 0 });
+      }
+    }
+    const parts = this._layers.map((layer, depth) => [layer, [...behind.keys()].filter((id) => id !== node.id && this._nodes.get(id).depth === depth)])
+      .filter(([, ids]) => ids.length)
+      .map(([layer, ids]) => `<div class="part accent-${layer.accent}"><b>${escapeHtml(layer.name)}</b><span>${this._names(ids)}</span></div>`).join('');
+    const link = /^(https?:\/\/|\/)/.test(node.link || '') ? node.link : '';
+    return `${this._close()}<div class="accent-${node.accent}"><h3>${escapeHtml(node.name)}</h3></div>
+      ${node.about ? `<p>${escapeHtml(node.about)}</p>` : ''}
+      ${node.watch ? `<p class="tip"><b>${escapeHtml(this.t('layers.watch'))}.</b> ${escapeHtml(node.watch)}</p>` : ''}
+      ${this._facts(node)}
+      ${node.address ? `<div class="fact"><span>${escapeHtml(this.t('layers.address'))}</span><span>${escapeHtml(node.address)}</span></div>` : ''}
+      ${link ? `<div class="fact"><span>${escapeHtml(this.t('layers.link'))}</span><span><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.replace(/^https?:\/\//, ''))}</a></span></div>` : ''}
+      ${parts ? `<h4>${escapeHtml(this.t('layers.behind'))}</h4>${parts}` : ''}
+      ${users.length ? `<h4>${escapeHtml(this.t('layers.serves'))}</h4><p>${this._names(users.map((other) => other.id))}</p>` : ''}
+      <button type="button" class="act alert" data-local="explain:${escapeHtml(node.id)}"><span>${escapeHtml(this.t('layers.what_if'))}</span></button>`;
+  }
+
+  // The node's entities, live. Each opens its details.
+  _facts(node) {
+    const ids = [...new Set([node.entity, node.value, ...node.checks.map((check) => check.entity), ...node.updates].filter((id) => typeof id === 'string'))];
+    return ids.map((id) => {
+      const stateObj = this._hass.states[id];
+      if (!stateObj) return `<div class="fact"><span>${escapeHtml(id)}</span><span>${escapeHtml(this.t('entities.missing'))}</span></div>`;
+      const levels = node.checks.filter((check) => check.entity === id).map((check) => this._check(check));
+      const tone = levels.includes('down') ? ' bad' : levels.includes('warn') ? ' warn' : '';
+      return `<button type="button" class="fact${tone}" data-entity="${escapeHtml(id)}"><span>${escapeHtml(stateObj.attributes?.friendly_name || id)}</span><span>${escapeHtml(formatState(this._hass, stateObj))}</span></button>`;
+    }).join('');
+  }
+
+  // What the selected node would take down with it, and why.
+  _failurePanel(marks) {
+    const node = this._nodes.get(this._picked);
+    const hit = this._outage([node.id]);
+    const traced = this._traced ? new Set(JSON.parse(this._traced).flatMap((id) => [id, ...this._path(hit, id)])) : null;
+    for (const [id, { level, by, steps }] of hit) {
+      const cls = id === node.id ? 'start' : level === 2 ? 'down' : 'low';
+      marks.set(id, { cls: `${cls}${traced?.has(id) ? ' trace' : ''}`, delay: steps });
+      if (by) this._links.push({ from: id, to: by, soft: level === 1, colour: level === 2 ? '--bad' : '--low', steps, faint: true });
+    }
+    if (traced) this._links = this._links.filter((item) => traced.has(item.from) && traced.has(item.to));
+    else if (this._links.length > MAX_LINKS) this._links = [];
+    const visible = Number.isInteger(this._config.visible_layers) ? this._config.visible_layers : 1;
+    const others = [...hit.keys()].filter((id) => id !== node.id).map((id) => this._nodes.get(id)).sort((a, b) => a.depth - b.depth);
+    const seen = others.filter((other) => other.depth < visible);
+    const hidden = others.filter((other) => other.depth >= visible);
+    const block = (level, key, tone, colour) => {
+      // Same effect and same origin: one line for all.
+      const packs = new Map();
+      for (const other of seen.filter((item) => hit.get(item.id).level === level)) {
+        const path = this._path(hit, other.id).slice(1);
+        const left = level === 1 ? this._left(other, hit) : '';
+        const pack = packs.get(`${left}|${path[0] || ''}`) || { left, path, ids: [] };
+        pack.ids.push(other.id);
+        pack.path = pack.path.filter((id) => path.includes(id));
+        packs.set(`${left}|${path[0] || ''}`, pack);
+      }
+      if (!packs.size) return '';
+      const count = [...packs.values()].reduce((sum, pack) => sum + pack.ids.length, 0);
+      return `<h4 class="${tone}">${escapeHtml(this.t(key))} (${count})</h4>${[...packs.values()].map((pack) => {
+        const key2 = JSON.stringify(pack.ids);
+        return `<button type="button" class="case" style="--case: var(${colour})" data-local="trace:${escapeHtml(key2)}" aria-pressed="${this._traced === key2}">
+          <b>${escapeHtml(pack.ids.map((id) => this._nodes.get(id).name).join(', '))}</b>
+          ${pack.left ? `<small>${escapeHtml(pack.left)}</small>` : ''}
+          ${pack.path.length ? `<small>${escapeHtml(this.t('layers.because', { path: pack.path.map((id) => this._nodes.get(id).name).join(' › ') }))}</small>` : ''}</button>`;
+      }).join('')}`;
+    };
+    const summary = seen.length ? 'layers.trace_hint' : hidden.length ? 'layers.unseen' : 'layers.alone';
+    return `${this._close()}<h3>${escapeHtml(this.t('layers.failed', { name: node.name }))}</h3>
+      <p class="soft-text">${escapeHtml(this.t(summary))}</p>
+      ${block(2, 'layers.stops', 'bad', '--bad')}${block(1, 'layers.weaker', 'warn', '--low')}
+      ${hidden.length ? `<h4>${escapeHtml(this.t('layers.technical'))}</h4><p class="soft-text">${escapeHtml(hidden.map((other) => other.name).join(', '))}</p>` : ''}
+      <button type="button" class="act" data-local="mode:works"><span>${escapeHtml(this.t('layers.works'))}</span></button>`;
+  }
+
+  _drawLinks(animate) {
+    const map = this.shadowRoot.querySelector('.map');
+    if (!map) return;
+    // Columns need room: let the groups wrap when they would overflow.
+    const groups = [...map.querySelectorAll('.groups')];
+    for (const row of groups) row.classList.remove('wrap');
+    for (const row of groups) row.classList.toggle('wrap', row.scrollWidth > row.clientWidth + 1);
+    const svg = map.querySelector('.links');
+    const frame = map.getBoundingClientRect();
+    const boxes = new Map([...map.querySelectorAll('.node')].map((el) => [el.dataset.node, el.getBoundingClientRect()]));
+    svg.classList.toggle('go', Boolean(animate));
+    svg.innerHTML = (this._links || []).map(({ from, to, soft, colour, steps, faint }) => {
+      const a = boxes.get(from);
+      const b = boxes.get(to);
+      if (!a || !b) return '';
+      const x1 = a.left + a.width / 2 - frame.left;
+      const x2 = b.left + b.width / 2 - frame.left;
+      let d;
+      if (Math.abs(a.top - b.top) < 12) {
+        const [y1, y2] = [a.bottom - frame.top, b.bottom - frame.top];
+        d = `M${x1} ${y1} C${x1} ${y1 + 26} ${x2} ${y2 + 26} ${x2} ${y2}`;
+      } else {
+        const below = b.top > a.top;
+        const y1 = (below ? a.bottom : a.top) - frame.top;
+        const y2 = (below ? b.top : b.bottom) - frame.top;
+        const bend = (y2 - y1) / 2;
+        d = `M${x1} ${y1} C${x1} ${y1 + bend} ${x2} ${y2 - bend} ${x2} ${y2}`;
+      }
+      return `<path class="${soft ? 'soft' : ''}" d="${d}" style="stroke: var(${colour}); --o: ${faint ? 0.6 : 0.9}; animation-delay: ${steps * 70}ms"></path>`;
+    }).join('');
+  }
+}
+
+/* ------------------------------------------------------------------------ */
 /* Registration                                                             */
 /* ------------------------------------------------------------------------ */
 
@@ -4910,6 +5750,12 @@ const BASTIDE_CARDS = [
     element: BastideMediaCard,
     name: 'Bastide Media',
     description: 'What a speaker is playing, with artwork, progress, playback and volume controls, and a switch between speakers.',
+  },
+  {
+    type: 'bastide-layers-card',
+    element: BastideLayersCard,
+    name: 'Bastide Layers',
+    description: 'Your smart home layer by layer, live: what each thing relies on, and what a failure would take down.',
   },
 ];
 
