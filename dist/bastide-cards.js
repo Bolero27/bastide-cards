@@ -246,6 +246,18 @@ const STRINGS = {
       works_hint: 'Tap an item to see everything behind it, layer by layer.',
       failure_hint: 'Tap an item to make it fail. The failure climbs the layers.',
       fine: 'All good',
+      quiet: 'No failure detected',
+      starting: 'Home Assistant is starting',
+      starting_hint: 'Some items do not answer yet: wait a few minutes before trusting the failures.',
+      counts: '{seen} items monitored, {blind} without a sensor.',
+      blind: 'Not monitored',
+      blind_hint: 'Dotted on the map, most important first. The card cannot tell when they fail: at best it sees the effects.',
+      blind_one: 'Not monitored: no sensor tells whether it works.',
+      since: 'Since {when}',
+      suspects: 'Possible cause, not monitored: {names}',
+      fix: 'What to do',
+      try: 'Try: {step}',
+      doc: 'Documentation',
       weak: 'Running, with a warning',
       down_one: '{name} is not working',
       down: '{count} failures right now',
@@ -566,6 +578,18 @@ const STRINGS = {
       works_hint: 'Touchez un élément pour voir tout ce qu’il y a derrière, étage par étage.',
       failure_hint: 'Touchez un élément pour le mettre en panne. La panne remonte les étages.',
       fine: 'Tout va bien',
+      quiet: 'Aucune panne détectée',
+      starting: 'Home Assistant démarre',
+      starting_hint: 'Certains éléments ne répondent pas encore : attendez quelques minutes avant de croire aux pannes.',
+      counts: '{seen} éléments surveillés, {blind} sans capteur.',
+      blind: 'Non surveillés',
+      blind_hint: 'En pointillés sur la carte, les plus importants d’abord. La carte ne sait pas dire s’ils tombent en panne : au mieux, elle en voit les effets.',
+      blind_one: 'Non surveillé : aucun capteur ne dit s’il marche.',
+      since: 'Depuis {when}',
+      suspects: 'Cause possible, sans capteur : {names}',
+      fix: 'Quoi faire',
+      try: 'À essayer : {step}',
+      doc: 'Documentation',
       weak: 'Ça marche, avec une alerte',
       down_one: '{name} ne marche plus',
       down: '{count} pannes en cours',
@@ -4949,6 +4973,9 @@ const TROUBLE_WHEN_ON = ['problem', 'safety', 'battery', 'smoke', 'gas', 'carbon
 const TROUBLE_WHEN_OFF = ['connectivity', 'running'];
 // These go unavailable when they are simply switched off or away.
 const NEVER_TROUBLE = ['media_player', 'device_tracker', 'person', 'notify'];
+// These live inside Home Assistant: having a state says nothing about a failure.
+const SILENT_DOMAINS = ['input_boolean', 'input_select', 'input_number', 'input_text', 'input_datetime', 'input_button',
+  'counter', 'timer', 'schedule', 'automation', 'script', 'scene', 'button', 'event'];
 const LAMP_DOMAINS = ['light', 'switch', 'input_boolean', 'fan', 'climate', 'media_player'];
 const VALUE_DOMAINS = ['sensor', 'climate', 'input_select', 'select', 'input_number', 'number'];
 // Above this many links, a failure is drawn one path at a time.
@@ -5042,6 +5069,7 @@ const LAYERS_STYLES = `
   .focus .node:not(.on, .sel, .down, .low, .start) { background: color-mix(in srgb, var(--primary-text-color) 4%, var(--bg)); color: var(--quiet); }
   .focus .node:not(.on, .sel, .down, .low, .start) > :not(.txt) { opacity: 0.45; }
   .focus .node.use { border-color: var(--divider-color); color: var(--primary-text-color); }
+  .node.blind { border: 1px dotted var(--quiet); background: none; }
   .node.on { background: var(--accent); color: var(--bc-on-accent); }
   .node.low { border: 1px dashed var(--low); color: var(--low); }
   .node.down { background: var(--bad); color: var(--bg); }
@@ -5075,6 +5103,9 @@ const LAYERS_STYLES = `
   .side a { color: var(--primary-color); }
   .side .tip { padding: 10px 12px; background: var(--node); }
   .side .tip b { color: var(--low); font-weight: 600; }
+  .side .tip.bad b { color: var(--bad); }
+  .side ol { margin: 0 0 10px; padding-left: 20px; }
+  .side li { margin: 0 0 4px; overflow-wrap: anywhere; }
   .close {
     position: absolute;
     top: -8px;
@@ -5264,6 +5295,7 @@ class BastideLayersCard extends BastideCard {
             helps: list(item.helped_by).map(String),
             updates: list(item.update),
             covers: list(item.covers),
+            fix: list(item.fix).map(String),
             // The entity itself only counts as trouble when it is unavailable.
             checks: [
               ...(item.entity && item.health !== false && !NEVER_TROUBLE.includes(item.entity.split('.')[0])
@@ -5285,6 +5317,7 @@ class BastideLayersCard extends BastideCard {
       }
     }
     this._nodes = nodes;
+    this._reaches = new Map();
     if (!nodes.has(this._picked)) this._picked = null;
   }
 
@@ -5304,14 +5337,17 @@ class BastideLayersCard extends BastideCard {
 
   /* ---- Live state ---- */
 
+  // 'down', 'warn' or 'ok', and null when the entity cannot tell.
   _check(check) {
     const stateObj = this._hass.states[check.entity];
     if (!stateObj) return null;
     const { state, attributes = {} } = stateObj;
     let bad = state === 'unavailable';
-    if (!bad && !check.only && state !== 'unknown') {
+    if (state === 'unknown' && check.state === undefined) return null;
+    if (!bad && check.only && SILENT_DOMAINS.includes(check.entity.split('.')[0])) return null;
+    if (!bad && !check.only) {
       const number = toNumber(state);
-      if (check.state !== undefined) bad = [].concat(check.state).map(String).includes(state);
+      if (check.state !== undefined) bad = [].concat(check.state).map((wanted) => ({ true: 'on', false: 'off' }[wanted] || String(wanted))).includes(state);
       else if (check.above !== undefined || check.below !== undefined) {
         bad = number !== null && ((check.above !== undefined && number > check.above) || (check.below !== undefined && number < check.below));
       } else if (TROUBLE_WHEN_ON.includes(attributes.device_class)) bad = state === 'on';
@@ -5324,6 +5360,60 @@ class BastideLayersCard extends BastideCard {
   _health(node) {
     const found = node.checks.map((check) => this._check(check));
     return ['down', 'warn'].find((level) => found.includes(level)) || 'ok';
+  }
+
+  // While Home Assistant starts, everything is unavailable for a while.
+  _starting() {
+    const state = this._hass.config?.state;
+    return Boolean(state) && state !== 'RUNNING';
+  }
+
+  _currentKey() {
+    return `${super._currentKey()}|${this._starting()}`;
+  }
+
+  _watched(node) {
+    return node.checks.some((check) => this._check(check) !== null);
+  }
+
+  _troubles(node) {
+    return node.checks.filter((check) => ['down', 'warn'].includes(this._check(check)));
+  }
+
+  // What the sensors say, and since when. A measure that went over a limit
+  // has no known start: its last change is only its last reading.
+  _why(node) {
+    const colon = languageOf(this._hass) === 'fr' ? ' : ' : ': ';
+    return this._troubles(node).map(({ entity }) => {
+      const stateObj = this._hass.states[entity];
+      return `${stateObj.attributes?.friendly_name || entity}${colon}${formatState(this._hass, stateObj)}`;
+    }).join(', ');
+  }
+
+  _since(node) {
+    const times = this._troubles(node)
+      .filter((check) => (check.above === undefined && check.below === undefined) || this._hass.states[check.entity].state === 'unavailable')
+      .map((check) => Date.parse(this._hass.states[check.entity].last_changed)).filter(Number.isFinite);
+    if (!times.length) return '';
+    const from = new Date(Math.min(...times));
+    const day = from.toDateString() === new Date().toDateString() ? {} : { weekday: 'short', day: 'numeric', month: 'short' };
+    const when = new Intl.DateTimeFormat(this._hass.locale?.language || 'en', { ...day, hour: '2-digit', minute: '2-digit' }).format(from);
+    return this.t('layers.since', { when });
+  }
+
+  // Nothing watches these, and the failing node needs them: they may be why.
+  _suspects(node) {
+    const found = new Set();
+    const todo = [...node.needs];
+    while (todo.length) {
+      const id = todo.shift();
+      const need = this._nodes.get(id);
+      if (found.has(id) || this._watched(need)) continue;
+      found.add(id);
+      todo.push(...need.needs);
+    }
+    const names = [...found].map((id) => this._nodes.get(id).name).join(', ');
+    return names ? this.t('layers.suspects', { names }) : '';
   }
 
   _value(node) {
@@ -5406,6 +5496,12 @@ class BastideLayersCard extends BastideCard {
       }
     }
     return hit;
+  }
+
+  // How many other nodes a failure would touch.
+  _reach(id) {
+    if (!this._reaches.has(id)) this._reaches.set(id, this._outage([id]).size - 1);
+    return this._reaches.get(id);
   }
 
   _path(hit, id) {
@@ -5531,18 +5627,24 @@ class BastideLayersCard extends BastideCard {
     const hit = this._outage(down.map((node) => node.id));
     for (const [id, { level }] of hit) marks.set(id, { cls: down.some((node) => node.id === id) ? 'down' : 'low', level });
     for (const node of warn) if (!marks.has(node.id)) marks.set(node.id, { cls: 'low' });
-    const colon = languageOf(this._hass) === 'fr' ? ' : ' : ': ';
-    const why = (node) => node.checks.filter((check) => ['down', 'warn'].includes(this._check(check)))
-      .map((check) => `${this._hass.states[check.entity].attributes?.friendly_name || check.entity}${colon}${formatState(this._hass, this._hass.states[check.entity])}`).join(', ');
+    const blind = nodes.filter((node) => node.health !== false && !this._watched(node)).sort((a, b) => this._reach(b.id) - this._reach(a.id));
+    for (const node of blind) if (!marks.has(node.id)) marks.set(node.id, { cls: 'blind' });
     // A failure explained by another one is a symptom: only list the causes.
     const causes = down.filter((node) => {
       const behind = this._behind(node.id);
       return !down.some((other) => other !== node && behind.has(other.id));
     });
     const cases = (list, action, colour) => list.map((node) => {
-      const touched = action === 'explain' ? this._outage([node.id]).size - 1 : 0;
+      const touched = action === 'explain' ? this._reach(node.id) : 0;
+      const lines = [
+        this._why(node),
+        this._since(node),
+        touched ? this.t(touched === 1 ? 'layers.touched_one' : 'layers.touched', { count: touched }) : '',
+        this._suspects(node),
+        node.fix.length ? this.t('layers.try', { step: node.fix[0] }) : '',
+      ].filter(Boolean);
       return `<button type="button" class="case" style="--case: var(--${colour})" data-local="${action}:${escapeHtml(node.id)}"><b>${escapeHtml(node.name)}</b>
-        <small>${escapeHtml(why(node))}${touched ? `<br>${escapeHtml(this.t(touched === 1 ? 'layers.touched_one' : 'layers.touched', { count: touched }))}` : ''}</small></button>`;
+        <small>${lines.map(escapeHtml).join('<br>')}</small></button>`;
     }).join('');
     const watch = nodes.filter((node) => node.watch);
     const missing = this.watchedEntities().filter((id) => !this._hass.states[id]);
@@ -5554,15 +5656,41 @@ class BastideLayersCard extends BastideCard {
       updates.length ? `<h4>${escapeHtml(this.t('layers.updates'))} (${updates.length})</h4><p class="soft-text">${this._names(updates.map((node) => node.id))}</p>` : '',
       unmapped.length ? `<h4>${escapeHtml(this.t('layers.unmapped'))} (${unmapped.length})</h4><p class="soft-text">${escapeHtml(unmapped.join(', '))}</p>` : '',
       missing.length ? `<h4>${escapeHtml(this.t('layers.missing'))} (${missing.length})</h4><p class="soft-text">${escapeHtml(missing.join(', '))}</p>` : '',
+      blind.length ? `<h4>${escapeHtml(this.t('layers.blind'))} (${blind.length})</h4><p class="soft-text">${escapeHtml(this.t('layers.blind_hint'))}</p>
+        <p class="soft-text">${this._names(blind.map((node) => node.id))}</p>` : '',
     ].filter(Boolean);
-    const accent = down.length ? 'pink' : warn.length ? 'yellow' : 'green';
-    const headline = causes.length
+    const starting = this._starting();
+    const accent = starting ? 'steel' : down.length ? 'pink' : warn.length ? 'yellow' : 'green';
+    const headline = starting ? this.t('layers.starting') : causes.length
       ? this.t(causes.length === 1 ? 'layers.down_one' : 'layers.down', { count: causes.length, name: causes[0].name })
-      : this.t(warn.length ? 'layers.weak' : 'layers.fine');
-    return `${ui.status({ headline, reason: this.t(`layers.${this._mode}_hint`), accent })}
+      : this.t(warn.length ? 'layers.weak' : blind.length ? 'layers.quiet' : 'layers.fine');
+    const counts = blind.length ? `${this.t('layers.counts', { seen: nodes.filter((node) => this._watched(node)).length, blind: blind.length })} ` : '';
+    return `${ui.status({ headline, reason: starting ? this.t('layers.starting_hint') : `${counts}${this.t(`layers.${this._mode}_hint`)}`, accent })}
       ${cases(causes, 'explain', 'bad')}${cases(warn, 'pick', 'low')}
       ${notes.length ? `<button type="button" class="act notes-toggle" data-local="notes:" aria-expanded="${Boolean(this._notes)}"><span>${escapeHtml(this.t('layers.notes'))}</span></button>
         <div class="notes${this._notes ? ' open' : ''}">${notes.join('')}</div>` : ''}`;
+  }
+
+  // The failure going on right now, if any.
+  _trouble(node) {
+    const health = this._health(node);
+    if (health === 'ok') return '';
+    const lines = [this._why(node), this._since(node), health === 'down' ? this._suspects(node) : ''].filter(Boolean);
+    return `<p class="tip${health === 'down' ? ' bad' : ''}"><b>${escapeHtml(lines[0])}</b>${lines.slice(1).map((line) => `<br>${escapeHtml(line)}`).join('')}</p>`;
+  }
+
+  _fix(node) {
+    if (!node.fix.length) return '';
+    const steps = node.fix.length === 1 ? `<p>${escapeHtml(node.fix[0])}</p>` : `<ol>${node.fix.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>`;
+    return `<h4>${escapeHtml(this.t('layers.fix'))}</h4>${steps}`;
+  }
+
+  _doc(node) {
+    if (!node.doc) return '';
+    const doc = String(node.doc);
+    const text = escapeHtml(doc.replace(/^https?:\/\//, ''));
+    return `<div class="fact"><span>${escapeHtml(this.t('layers.doc'))}</span><span>${/^(https?:\/\/|\/)/.test(doc)
+      ? `<a href="${escapeHtml(doc)}" target="_blank" rel="noopener noreferrer">${text}</a>` : text}</span></div>`;
   }
 
   // What stands behind the selected node, layer by layer.
@@ -5594,9 +5722,12 @@ class BastideLayersCard extends BastideCard {
     return `${this._close()}<div class="accent-${node.accent}"><h3>${escapeHtml(node.name)}</h3></div>
       ${node.about ? `<p>${escapeHtml(node.about)}</p>` : ''}
       ${node.watch ? `<p class="tip"><b>${escapeHtml(this.t('layers.watch'))}.</b> ${escapeHtml(node.watch)}</p>` : ''}
+      ${this._trouble(node)}${this._health(node) === 'ok' ? '' : this._fix(node)}
+      ${node.health !== false && !this._watched(node) ? `<p class="soft-text">${escapeHtml(this.t('layers.blind_one'))}</p>` : ''}
       ${this._facts(node)}
       ${node.address ? `<div class="fact"><span>${escapeHtml(this.t('layers.address'))}</span><span>${escapeHtml(node.address)}</span></div>` : ''}
       ${link ? `<div class="fact"><span>${escapeHtml(this.t('layers.link'))}</span><span><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.replace(/^https?:\/\//, ''))}</a></span></div>` : ''}
+      ${this._doc(node)}
       ${parts ? `<h4>${escapeHtml(this.t('layers.behind'))}</h4>${parts}` : ''}
       ${users.length ? `<h4>${escapeHtml(this.t('layers.serves'))}</h4><p>${this._names(users.map((other) => other.id))}</p>` : ''}
       <button type="button" class="act alert" data-local="explain:${escapeHtml(node.id)}"><span>${escapeHtml(this.t('layers.what_if'))}</span></button>`;
@@ -5653,6 +5784,7 @@ class BastideLayersCard extends BastideCard {
     };
     const summary = seen.length ? 'layers.trace_hint' : hidden.length ? 'layers.unseen' : 'layers.alone';
     return `${this._close()}<h3>${escapeHtml(this.t('layers.failed', { name: node.name }))}</h3>
+      ${this._trouble(node)}${this._fix(node)}${this._doc(node)}
       <p class="soft-text">${escapeHtml(this.t(summary))}</p>
       ${block(2, 'layers.stops', 'bad', '--bad')}${block(1, 'layers.weaker', 'warn', '--low')}
       ${hidden.length ? `<h4>${escapeHtml(this.t('layers.technical'))}</h4><p class="soft-text">${escapeHtml(hidden.map((other) => other.name).join(', '))}</p>` : ''}

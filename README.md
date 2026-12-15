@@ -286,7 +286,9 @@ Shows how your smart home holds together, from what you touch (at the top) down 
 
 - **How it works**: tap an item and everything behind it lights up, layer by layer.
 - **Simulate a failure**: tap an item to make it fail. The failure climbs the layers, and the card lists what stops working, what still works less well, and why.
-- **Live**: items show their value or on/off state. When something really fails, the card names the cause and marks what it affects.
+- **Live**: items show their value or on/off state. When something really fails, the card names the cause, since when, what it affects and what to try.
+- **Honest**: items without any working sensor are dotted and listed as not monitored, the most important first. The card only says "All good" when it can check everything.
+- **Startup**: while Home Assistant starts, the card says so instead of announcing failures that are not real.
 - **Up to date**: devices that Home Assistant knows about and that are missing from the card are listed, so the map does not go stale.
 
 The layers are described in YAML. A small example:
@@ -318,6 +320,9 @@ layers:
           - id: zigbee
             name: Zigbee
             health: binary_sensor.zigbee_connection
+            fix:
+              - Restart the Zigbee add-on.
+              - Unplug the stick, wait ten seconds, plug it back in.
             needs: [server, stick]
   - name: Hardware
     color: steel
@@ -355,8 +360,10 @@ Options of an item:
 | `without` | What still works in that case. One text, or one per failed item: `{ internet: "Works at home only." }`. |
 | `entity` | Its entity. Gives the value or the on/off state, and counts as a failure when it is unavailable (media players and people excepted). |
 | `value` | Another entity to show next to the name, or `false` for none. |
-| `health` | Entities that tell whether it works. Binary sensors follow their device class (a *problem* that is on, a *connectivity* that is off). Otherwise use `state`, `above` or `below`. `level: warn` only raises a warning. `false` ignores the entity too. |
+| `health` | Entities that tell whether it works. Binary sensors follow their device class (a *problem* that is on, a *connectivity* that is off). Otherwise use `state`, `above` or `below`. `level: warn` only raises a warning. `false` means there is nothing to monitor: the entity is ignored and the item is not listed as not monitored. |
 | `update` | Update entities. An arrow shows when one is available. |
+| `fix` | What to do when it fails: one text, or a list of steps. |
+| `doc` | Where it is documented: a web address, or just a file name. |
 | `watch` | A weak point to keep in mind, listed on the card. |
 | `address`, `link` | Shown in its details. |
 | `covers` | Names of other devices this item stands for, so they are not listed as missing. |
