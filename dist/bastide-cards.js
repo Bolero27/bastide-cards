@@ -10,7 +10,7 @@
  *   4. The cards themselves.
  */
 
-const BASTIDE_VERSION = '0.10.0';
+const BASTIDE_VERSION = '0.11.0';
 const BASTIDE_REPO = 'https://github.com/Bolero27/bastide-cards';
 
 /* ------------------------------------------------------------------------ */
@@ -207,6 +207,10 @@ const STRINGS = {
     nav: {
       aria: 'Dashboard views',
     },
+    clock: {
+      wake: 'Open the dashboard',
+      sleep: 'Show the clock full screen',
+    },
     media: {
       setup: 'Choose a media player in the card editor.',
       nothing: 'Nothing playing',
@@ -311,6 +315,11 @@ const STRINGS = {
         name: 'Label on the image',
         entities: 'Devices below the image',
       },
+      clock: {
+        screensaver: 'Full-screen clock after (minutes)',
+        screensaver_help: 'After this time without a touch, the time fills the screen. Tap it to come back. Leave empty for a plain clock.',
+        screensaver_path: 'View to come back to (optional)',
+      },
       media: {
         entity: 'Main media player',
         players: 'Other speakers (optional)',
@@ -348,6 +357,8 @@ const STRINGS = {
         layout: 'Layout',
         layout_rows: 'List',
         layout_tiles: 'Tiles with target buttons',
+        summary: 'Show the title, status and gauge',
+        summary_help: 'Turn off to keep only the devices.',
         central_mode_entity: 'Thermostats mode selector (optional)',
       },
     },
@@ -539,6 +550,10 @@ const STRINGS = {
     nav: {
       aria: 'Vues du dashboard',
     },
+    clock: {
+      wake: 'Ouvrir le tableau de bord',
+      sleep: 'Afficher l’heure en plein écran',
+    },
     media: {
       setup: 'Choisissez un lecteur multimédia dans l’éditeur de la carte.',
       nothing: 'Rien en lecture',
@@ -643,6 +658,11 @@ const STRINGS = {
         name: 'Nom sur l’image',
         entities: 'Appareils sous l’image',
       },
+      clock: {
+        screensaver: 'Heure en plein écran après (minutes)',
+        screensaver_help: 'Après ce délai sans toucher l’écran, l’heure le remplit. Un appui ramène le tableau de bord. Laissez vide pour une simple horloge.',
+        screensaver_path: 'Vue à rouvrir (facultatif)',
+      },
       media: {
         entity: 'Lecteur multimédia principal',
         players: 'Autres enceintes (facultatif)',
@@ -680,6 +700,8 @@ const STRINGS = {
         layout: 'Disposition',
         layout_rows: 'Liste',
         layout_tiles: 'Tuiles avec boutons de consigne',
+        summary: 'Afficher le titre, l’état et la jauge',
+        summary_help: 'Décochez pour ne garder que les appareils.',
         central_mode_entity: 'Sélecteur du mode des thermostats (facultatif)',
       },
     },
@@ -1876,6 +1898,7 @@ class BastideClimateCard extends BastideCard {
             },
           },
         },
+        { name: 'summary', default: true, selector: { boolean: {} } },
         { name: 'central_mode_entity', selector: { entity: { filter: [{ domain: 'select' }, { domain: 'input_select' }] } } },
         {
           type: 'grid',
@@ -2086,6 +2109,9 @@ class BastideClimateCard extends BastideCard {
         active: !['off', 'unavailable', 'missing'].includes(s.mode),
       })));
     }
+
+    // Only the devices: no title, status line, gauge or footer.
+    if (config.summary === false) return body;
 
     // In the HUD look the headline gets a moving icon: a turning fan for the
     // heat pumps or the air conditioning, a flickering flame for the boiler.
@@ -5921,6 +5947,284 @@ class BastideLayersCard extends BastideCard {
 }
 
 /* ------------------------------------------------------------------------ */
+/* 4l. Clock card                                                           */
+/* ------------------------------------------------------------------------ */
+
+const liveHass = () => document.querySelector('home-assistant')?.hass || lastHass;
+
+// Time and date in the home's time zone, as set in the Home Assistant profile.
+function clockTexts(hass) {
+  const locale = hass?.locale?.language || hass?.language || 'en';
+  const timeZone = hass?.config?.time_zone || undefined;
+  const format = hass?.locale?.time_format;
+  const hour12 = format === '12' ? true : (format === '24' ? false : undefined);
+  const now = new Date();
+  const make = (options) => new Intl.DateTimeFormat(locale, options).format(now);
+  const time = { hour: '2-digit', minute: '2-digit', hour12 };
+  const date = { weekday: 'long', day: 'numeric', month: 'long' };
+  try {
+    return { time: make({ ...time, timeZone }), date: make({ ...date, timeZone }) };
+  } catch (err) {
+    return { time: make(time), date: make(date) };
+  }
+}
+
+// The full-screen clock of a wall display. It belongs to the page, not to the
+// card: the time must come back even when another view has been opened since.
+const screensaver = {
+  config: null,
+  timer: null,
+  dialog: null,
+  touched: 0,
+  sleptAt: 0,
+  wasPaused: false,
+
+  start(config, font) {
+    this.config = config;
+    this.font = font;
+    if (this.timer) return;
+    // Opened by itself, the page starts on the clock. Opened by a touch, it
+    // stays awake like after any other touch.
+    this.touched = navigator.userActivation?.hasBeenActive ? Date.now() : 0;
+    this.onTouch = () => { this.touched = Date.now(); };
+    for (const type of ['pointerdown', 'keydown', 'wheel']) {
+      window.addEventListener(type, this.onTouch, { capture: true, passive: true });
+    }
+    this.timer = setInterval(() => this.tick(), 1000);
+    this.tick();
+  },
+
+  stop() {
+    if (!this.timer) return;
+    clearInterval(this.timer);
+    this.timer = null;
+    for (const type of ['pointerdown', 'keydown', 'wheel']) {
+      window.removeEventListener(type, this.onTouch, { capture: true });
+    }
+    this.close();
+  },
+
+  // Some states keep the dashboard on screen, for example when nobody is home.
+  paused() {
+    const pause = this.config.screensaver_pause;
+    const state = pause?.entity ? liveHass()?.states?.[pause.entity]?.state : undefined;
+    return state !== undefined && [].concat(pause.states ?? []).map(String).includes(state);
+  },
+
+  tick() {
+    const paused = this.paused();
+    if (paused) {
+      this.close();
+      if (!this.wasPaused) this.goHome();
+    } else if (this.dialog) {
+      this.update();
+    } else if (Date.now() - this.touched >= this.config.screensaver * 60000) {
+      this.open();
+    }
+    this.wasPaused = paused;
+  },
+
+  goHome() {
+    const path = this.config.screensaver_path;
+    if (!path || path === window.location.pathname) return;
+    window.history.pushState(null, '', path);
+    window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
+  },
+
+  // A modal dialog sits above everything, including a dialog left open.
+  open() {
+    if (this.dialog) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'bastide-screensaver';
+    dialog.setAttribute('aria-label', translate(liveHass(), 'clock.wake'));
+    dialog.innerHTML = `
+      <style>
+        .bastide-screensaver {
+          position: fixed;
+          inset: 0;
+          width: 100vw;
+          height: 100vh;
+          max-width: none;
+          max-height: none;
+          margin: 0;
+          padding: 0;
+          border: 0;
+          box-sizing: border-box;
+          overflow: hidden;
+          outline: none;
+          cursor: pointer;
+          user-select: none;
+          background: #000;
+          color: #f3f6fb;
+          font-family: ${this.font || 'inherit'};
+        }
+        .bastide-screensaver[open] {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 2vh;
+        }
+        .bastide-screensaver-time {
+          font-size: min(34vw, 62vh);
+          line-height: 1;
+          font-weight: 800;
+          font-variant-numeric: tabular-nums;
+        }
+        .bastide-screensaver-date {
+          font-size: min(5vw, 9vh);
+          line-height: 1.2;
+          font-weight: 600;
+          color: #9aa6bd;
+        }
+        .bastide-screensaver-date::first-letter { text-transform: uppercase; }
+      </style>
+      <div class="bastide-screensaver-time"></div>
+      <div class="bastide-screensaver-date"></div>`;
+    // On the click, not on the press: the press would end on what is below.
+    dialog.addEventListener('click', () => this.wake());
+    dialog.addEventListener('cancel', (ev) => {
+      ev.preventDefault();
+      this.wake();
+    });
+    document.body.appendChild(dialog);
+    this.dialog = dialog;
+    this.sleptAt = Date.now();
+    this.update();
+    dialog.showModal();
+  },
+
+  update() {
+    const { time, date } = clockTexts(liveHass());
+    const set = (name, text) => {
+      const el = this.dialog.querySelector(`.bastide-screensaver-${name}`);
+      if (el.textContent !== text) el.textContent = text;
+    };
+    set('time', time);
+    set('date', date);
+  },
+
+  close() {
+    this.dialog?.close();
+    this.dialog?.remove();
+    this.dialog = null;
+  },
+
+  // Woken at once, someone was still reading: leave the page as it was.
+  // Otherwise, come back to the chosen view.
+  wake() {
+    const asleep = Date.now() - this.sleptAt;
+    this.touched = Date.now();
+    this.close();
+    if (asleep > 60000) this.goHome();
+  },
+};
+
+const CLOCK_STYLES = `
+  ha-card.plain {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    clip-path: none;
+  }
+  ha-card.plain .content { padding: 0; }
+  .clock {
+    align-self: flex-end;
+    font-size: 38px;
+    line-height: 44px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary-text-color);
+  }
+  ha-card.hud .clock {
+    font-family: var(--ha-font-family-heading, inherit);
+    font-size: 46px;
+    font-style: italic;
+    font-weight: 800;
+  }
+`;
+
+class BastideClockCard extends BastideCard {
+  static get styles() {
+    return CLOCK_STYLES;
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        { name: 'screensaver', selector: { number: { min: 0, max: 120, step: 1, mode: 'box' } } },
+        { name: 'screensaver_path', selector: { text: {} } },
+      ],
+      computeLabel: (schema) => (schema.name ? lookup(null, `editor.clock.${schema.name}`) : undefined),
+      computeHelper: (schema) => (schema.name ? lookup(null, `editor.clock.${schema.name}_help`) : undefined),
+    };
+  }
+
+  static getStubConfig() {
+    return {};
+  }
+
+  getCardSize() {
+    return 1;
+  }
+
+  getGridOptions() {
+    return { columns: 6, min_columns: 3 };
+  }
+
+  cardClasses() {
+    return ['plain'];
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    if (!this._timer) this._timer = setInterval(() => this._tick(), 1000);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._timer);
+    this._timer = null;
+  }
+
+  _tick() {
+    const el = this.shadowRoot.querySelector('.clock');
+    if (!el) return;
+    const { time } = clockTexts(this._hass);
+    if (el.textContent !== time) el.textContent = time;
+  }
+
+  _hasScreensaver() {
+    const config = this._config;
+    const users = config.screensaver_users;
+    return toNumber(config.screensaver) > 0
+      && (!Array.isArray(users) || users.includes(this._hass.user?.id));
+  }
+
+  onLocal(action) {
+    if (action === 'sleep') screensaver.open();
+  }
+
+  renderContent() {
+    const { time } = clockTexts(this._hass);
+    const active = this._hasScreensaver();
+    // Not in the dashboard editor, where it would cover the settings.
+    if (this.isConnected && !this.preview) {
+      if (active) {
+        screensaver.start(
+          { ...this._config, screensaver: toNumber(this._config.screensaver) },
+          this._hud ? themeVar(this, 'ha-font-family-heading') : '',
+        );
+      } else {
+        screensaver.stop();
+      }
+    }
+    return active
+      ? `<button type="button" class="clock" data-local="sleep" title="${escapeHtml(this.t('clock.sleep'))}">${escapeHtml(time)}</button>`
+      : `<div class="clock">${escapeHtml(time)}</div>`;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
 /* Registration                                                             */
 /* ------------------------------------------------------------------------ */
 
@@ -5984,6 +6288,12 @@ const BASTIDE_CARDS = [
     element: BastideLayersCard,
     name: 'Bastide Layers',
     description: 'Your smart home layer by layer, live: what each thing relies on, and what a failure would take down.',
+  },
+  {
+    type: 'bastide-clock-card',
+    element: BastideClockCard,
+    name: 'Bastide Clock',
+    description: 'The time, filling the screen of a wall display when nobody touches it.',
   },
 ];
 

@@ -16,6 +16,7 @@ All cards share one look, so they sit together naturally on a dashboard. Every c
 | [Heating check](#heating-check-card) | `custom:bastide-heating-card` | Is the heating automation doing its job? Outdoor temperature against the thresholds, heat source, rooms against their targets, and a checked log. |
 | [Insulation](#insulation-card) | `custom:bastide-insulation-card` | How the home reacts to cold and heat, with the methods and their sources. |
 | [Layers](#layers-card) | `custom:bastide-layers-card` | Your smart home layer by layer, live: what each thing relies on, and what a failure would take down. |
+| [Clock](#clock-card) | `custom:bastide-clock-card` | The time, filling the screen of a wall display when nobody touches it. |
 
 For a dark, game-HUD look across the whole dashboard, pair the cards with [Bastide Theme](https://github.com/Bolero27/bastide-theme).
 
@@ -79,6 +80,7 @@ presence_entity: input_select.presence
 | `gauge_min` | `-10` | Lowest temperature on the gauge. |
 | `gauge_max` | `25` | Highest temperature on the gauge. |
 | `layout` | `rows` | `rows`: one line per device. `tiles`: one tile per heat pump with its room temperature and − / + buttons for the target, and a strip per boiler. |
+| `summary` | `true` | `false` keeps only the devices: no title, status line, gauge or presence. With `layout: tiles`, the card becomes a plain row of thermostats. |
 | `central_mode_entity` | | A `select` holding the common mode of your thermostats, shown as a row of buttons. |
 | `central_modes` | | Limit the buttons to these options of `central_mode_entity`. |
 
@@ -199,6 +201,31 @@ items:
     path: /my-dashboard/heating
     color: orange
 ```
+
+## Clock card
+
+The time, in the time zone of your Home Assistant. On a wall tablet or a smart display, it can also act as a screensaver: after a few minutes without a touch, the time and date fill the screen; a tap brings the dashboard back.
+
+```yaml
+type: custom:bastide-clock-card
+screensaver: 5
+screensaver_path: /my-dashboard/home
+screensaver_users:
+  - 0123456789abcdef0123456789abcdef
+screensaver_pause:
+  entity: input_select.presence
+  states:
+    - Away
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `screensaver` | | Minutes without a touch before the time fills the screen. Leave it out for a plain clock. |
+| `screensaver_path` | | View to come back to. When the clock is tapped within a minute, the page stays as it was. |
+| `screensaver_users` | everyone | IDs of the users who get the screensaver, for example only the one of the wall display. An ID is shown on the user's page in the settings. |
+| `screensaver_pause` | | An entity and the states during which the dashboard stays on screen, for example when nobody is home. |
+
+Once the card has been shown, the screensaver works on every page of Home Assistant until the page is reloaded. Touches inside an embedded web page (an `iframe` card) are not seen by Home Assistant: the clock can come up there while you are reading, a tap brings the page back.
 
 ## Media card
 
