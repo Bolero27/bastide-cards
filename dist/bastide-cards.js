@@ -10,7 +10,7 @@
  *   4. The cards themselves.
  */
 
-const BASTIDE_VERSION = '0.9.2';
+const BASTIDE_VERSION = '0.10.0';
 const BASTIDE_REPO = 'https://github.com/Bolero27/bastide-cards';
 
 /* ------------------------------------------------------------------------ */
@@ -818,6 +818,17 @@ function accentName(value, fallback = 'orange') {
   return ACCENTS.includes(value) ? value : fallback;
 }
 
+// The `scale` option of a card: how many times larger it is drawn. Anything
+// that is not a sensible number leaves the size to the theme.
+function cardScale(config) {
+  const scale = Number(config?.scale);
+  return scale >= 0.5 && scale <= 3 ? String(scale) : '';
+}
+
+// Pointers and bounding boxes are measured on the screen, what a card draws is
+// in its own pixels: divide the first by this to get the second.
+const zoomOf = (el) => el.currentCSSZoom || 1;
+
 /* ------------------------------------------------------------------------ */
 /* 2. The Bastide style                                                     */
 /* ------------------------------------------------------------------------ */
@@ -826,6 +837,7 @@ function accentName(value, fallback = 'orange') {
 // accents, which themes can override with the --bastide-<colour> variables.
 const BASE_STYLES = `
   ha-card {
+    zoom: var(--bastide-scale, 1);
     --bc-orange: var(--bastide-orange, #ef6c00);
     --bc-blue: var(--bastide-blue, #0277bd);
     --bc-pink: var(--bastide-pink, #c2185b);
@@ -1514,6 +1526,7 @@ class BastideCard extends HTMLElement {
     if (frame && Boolean(chrome) === Boolean(frame.querySelector('.fx-edge'))) {
       frame.className = classes;
       frame.style.setProperty('--card-edge', `var(--bc-${edge})`);
+      frame.style.setProperty('--bastide-scale', cardScale(this._config));
       frame.querySelector('.content').innerHTML = content;
       return;
     }
@@ -1523,6 +1536,7 @@ class BastideCard extends HTMLElement {
         ${chrome}
         <div class="content">${content}</div>
       </ha-card>`;
+    this.shadowRoot.querySelector('ha-card').style.setProperty('--bastide-scale', cardScale(this._config));
   }
 }
 
@@ -2782,14 +2796,15 @@ class BastideAgendaCard extends BastideCard {
         id: ev.pointerId,
         x: ev.clientX,
         y: ev.clientY,
+        zoom: zoomOf(wrap),
         dx: 0,
         active: false,
       };
     });
     root.addEventListener('pointermove', (ev) => {
       if (!drag || ev.pointerId !== drag.id) return;
-      const dx = ev.clientX - drag.x;
-      const dy = ev.clientY - drag.y;
+      const dx = (ev.clientX - drag.x) / drag.zoom;
+      const dy = (ev.clientY - drag.y) / drag.zoom;
       if (!drag.active) {
         if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
           drag = null;
@@ -4466,6 +4481,7 @@ const NAV_STYLES = `
   /* On a phone, the bar can sit at the bottom of the screen. */
   @media (max-width: 600px) {
     ha-card.bottom {
+      zoom: 1;
       position: fixed;
       left: 0;
       right: 0;
@@ -5874,8 +5890,13 @@ class BastideLayersCard extends BastideCard {
     for (const row of groups) row.classList.remove('wrap');
     for (const row of groups) row.classList.toggle('wrap', row.scrollWidth > row.clientWidth + 1);
     const svg = map.querySelector('.links');
-    const frame = map.getBoundingClientRect();
-    const boxes = new Map([...map.querySelectorAll('.node')].map((el) => [el.dataset.node, el.getBoundingClientRect()]));
+    const zoom = zoomOf(map);
+    const boxOf = (el) => {
+      const box = el.getBoundingClientRect();
+      return new DOMRect(box.x / zoom, box.y / zoom, box.width / zoom, box.height / zoom);
+    };
+    const frame = boxOf(map);
+    const boxes = new Map([...map.querySelectorAll('.node')].map((el) => [el.dataset.node, boxOf(el)]));
     svg.classList.toggle('go', Boolean(animate));
     svg.innerHTML = (this._links || []).map(({ from, to, soft, colour, steps, faint }) => {
       const a = boxes.get(from);

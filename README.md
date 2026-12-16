@@ -379,6 +379,18 @@ bastide-blue: "#0277bd"
 bastide-orange: "#ef6c00"
 ```
 
+### Larger cards for a wall display
+
+Every card accepts `scale`, to be read from across the room on a wall tablet or a smart display: `scale: 1.4` draws it 1.4 times larger, text, icons and buttons included. It takes a number from 0.5 to 3.
+
+```yaml
+type: custom:bastide-presence-card
+entity: input_select.presence
+scale: 1.4
+```
+
+To enlarge all the cards at once, set `bastide-scale: 1.4` in the theme instead. The navigation bar at the bottom of a phone keeps its size.
+
 ### HUD look
 
 When the theme sets `bastide-style: hud` (as [Bastide Theme](https://github.com/Bolero27/bastide-theme) does), every card switches to a game-HUD look: bevelled corners, titles as slanted coloured tabs, slanted buttons and chips, a segmented temperature gauge. The cards then load the theme's fonts (Barlow and Barlow Condensed) from Google Fonts; set `bastide-fonts: none` in the theme to skip that request.
