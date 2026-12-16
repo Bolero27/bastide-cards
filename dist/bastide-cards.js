@@ -10,7 +10,7 @@
  *   4. The cards themselves.
  */
 
-const BASTIDE_VERSION = '0.9.0';
+const BASTIDE_VERSION = '0.9.1';
 const BASTIDE_REPO = 'https://github.com/Bolero27/bastide-cards';
 
 /* ------------------------------------------------------------------------ */
@@ -1507,6 +1507,16 @@ class BastideCard extends HTMLElement {
     const content = this.renderContent();
     const edge = { hp: 'blue', boiler: 'orange', neutral: 'steel' }[this.edgeAccent()] || accentName(this.edgeAccent());
     const chrome = this._hud && !extra.includes('plain') ? '<span class="fx-edge"></span><span class="fx-sweep"></span>' : '';
+    // A new ha-card is empty, so zero pixels tall, until Home Assistant has
+    // drawn its frame. Measuring anything before that makes the page shorter
+    // and sends it back to the top: keep the frame, only replace what is inside.
+    const frame = this.shadowRoot.querySelector('ha-card');
+    if (frame && Boolean(chrome) === Boolean(frame.querySelector('.fx-edge'))) {
+      frame.className = classes;
+      frame.style.setProperty('--card-edge', `var(--bc-${edge})`);
+      frame.querySelector('.content').innerHTML = content;
+      return;
+    }
     this.shadowRoot.innerHTML = `
       <style>${BASE_STYLES}${this.constructor.styles}</style>
       <ha-card class="${classes}" style="--card-edge: var(--bc-${edge})">
