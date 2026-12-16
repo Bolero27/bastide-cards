@@ -10,7 +10,7 @@
  *   4. The cards themselves.
  */
 
-const BASTIDE_VERSION = '0.9.1';
+const BASTIDE_VERSION = '0.9.2';
 const BASTIDE_REPO = 'https://github.com/Bolero27/bastide-cards';
 
 /* ------------------------------------------------------------------------ */
@@ -5224,6 +5224,9 @@ const LAYERS_STYLES = `
   ha-card.hud .act { font-size: 17px; }
 `;
 
+// Where the reader was when Home Assistant threw a card away, by page and title.
+const LEFT_PLACES = new Map();
+
 class BastideLayersCard extends BastideCard {
   static get styles() {
     return LAYERS_STYLES;
@@ -5554,8 +5557,69 @@ class BastideLayersCard extends BastideCard {
     }
   }
 
+  // Home Assistant builds every card of a page again when its connection comes
+  // back or when the dashboard changes. The page is empty for an instant and
+  // goes back to the top, which hurts on a card this tall: the new card takes
+  // over the selection of the old one, and its place on the page.
+  connectedCallback() {
+    this._page = window.location.pathname;
+    const key = this._placeKey();
+    const left = LEFT_PLACES.get(key);
+    LEFT_PLACES.delete(key);
+    const back = left && Date.now() - left.at < 5000 ? left : null;
+    if (back) {
+      this._mode = back.mode;
+      this._picked = this._nodes?.has(back.picked) ? back.picked : null;
+      this._traced = this._picked ? back.traced : null;
+      this._notes = back.notes;
+      this._entered = true;
+    }
+    this._pageTop = window.scrollY;
+    this._sideTop = 0;
+    this._onPageScroll = () => { this._pageTop = window.scrollY; };
+    this._onSideScroll = (ev) => { if (ev.target.classList?.contains('side')) this._sideTop = ev.target.scrollTop; };
+    window.addEventListener('scroll', this._onPageScroll, { passive: true });
+    this.shadowRoot.addEventListener('scroll', this._onSideScroll, { capture: true, passive: true });
+    super.connectedCallback();
+    if (back) this._comeBack(back);
+  }
+
   disconnectedCallback() {
     this._observer?.disconnect();
+    window.removeEventListener('scroll', this._onPageScroll);
+    this.shadowRoot.removeEventListener('scroll', this._onSideScroll, { capture: true });
+    // Same address: the reader did not leave, the card is being replaced.
+    if (window.location.pathname !== this._page) return;
+    LEFT_PLACES.set(this._placeKey(), {
+      at: Date.now(), page: this._pageTop, side: this._sideTop, mode: this._mode, picked: this._picked, traced: this._traced, notes: this._notes,
+    });
+  }
+
+  _placeKey() {
+    return `${this._page}|${this._config?.title || ''}`;
+  }
+
+  // Scrolls back as soon as the page is tall enough again, unless the reader
+  // moves first.
+  async _comeBack({ page, side }) {
+    const signs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const until = Date.now() + 1500;
+    let over = false;
+    const stop = () => {
+      over = true;
+      for (const sign of signs) window.removeEventListener(sign, stop);
+    };
+    for (const sign of signs) window.addEventListener(sign, stop, { passive: true });
+    const step = () => {
+      if (over) return;
+      const panel = this.shadowRoot.querySelector('.side');
+      if (panel && panel.scrollTop < side) panel.scrollTop = side;
+      if (window.scrollY < page) window.scrollTo({ top: page, behavior: 'instant' });
+      if (window.scrollY >= page - 1 || Date.now() > until || !this.isConnected) stop();
+      else requestAnimationFrame(step);
+    };
+    await this.shadowRoot.querySelector('ha-card')?.updateComplete;
+    step();
   }
 
   // The pack redraws a whole card at once: keep the place in the side panel,
@@ -5563,6 +5627,7 @@ class BastideLayersCard extends BastideCard {
   _render() {
     const root = this.shadowRoot;
     const scroll = this._fresh ? 0 : root.querySelector('.side')?.scrollTop;
+    if (this._fresh) this._sideTop = 0;
     const focus = root.activeElement?.dataset?.local;
     super._render();
     if (scroll) root.querySelector('.side').scrollTop = scroll;
