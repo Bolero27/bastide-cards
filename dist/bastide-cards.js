@@ -2672,6 +2672,8 @@ const IDLE_STATES = ['off', 'idle', 'standby', 'unavailable', 'unknown', 'closed
 
 const ENTITIES_STYLES = `
   .command {
+    padding: 8px 14px;
+    gap: 6px;
     cursor: pointer;
     text-align: left;
   }
