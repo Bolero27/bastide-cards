@@ -10,7 +10,7 @@
  *   4. The cards themselves.
  */
 
-const BASTIDE_VERSION = '0.11.0';
+const BASTIDE_VERSION = '0.12.0';
 const BASTIDE_REPO = 'https://github.com/Bolero27/bastide-cards';
 
 /* ------------------------------------------------------------------------ */
@@ -5978,6 +5978,7 @@ const screensaver = {
   touched: 0,
   sleptAt: 0,
   wasPaused: false,
+  dim: false,
 
   start(config, font) {
     this.config = config;
@@ -6004,24 +6005,29 @@ const screensaver = {
     this.close();
   },
 
-  // Some states keep the dashboard on screen, for example when nobody is home.
-  paused() {
-    const pause = this.config.screensaver_pause;
-    const state = pause?.entity ? liveHass()?.states?.[pause.entity]?.state : undefined;
-    return state !== undefined && [].concat(pause.states ?? []).map(String).includes(state);
+  // True while the entity of a rule ({ entity, states }) is in one of its states.
+  matches(rule) {
+    const state = rule?.entity ? liveHass()?.states?.[rule.entity]?.state : undefined;
+    return state !== undefined && [].concat(rule.states ?? []).map(String).includes(state);
   },
 
+  // Nobody home, for example: some states keep the dashboard on screen, others
+  // turn the clock down. Both start on the chosen view.
   tick() {
-    const paused = this.paused();
+    const { screensaver: minutes, screensaver_pause: pause, screensaver_dim: dim } = this.config;
+    const paused = this.matches(pause);
+    const wasDim = this.dim;
+    this.dim = !paused && this.matches(dim);
+    if ((paused && !this.wasPaused) || (this.dim && !wasDim)) this.goHome();
+    this.wasPaused = paused;
+    const delay = this.dim ? toNumber(dim.after) ?? 1 : minutes;
     if (paused) {
       this.close();
-      if (!this.wasPaused) this.goHome();
     } else if (this.dialog) {
       this.update();
-    } else if (Date.now() - this.touched >= this.config.screensaver * 60000) {
+    } else if (Date.now() - this.touched >= delay * 60000) {
       this.open();
     }
-    this.wasPaused = paused;
   },
 
   goHome() {
@@ -6078,9 +6084,24 @@ const screensaver = {
           color: #9aa6bd;
         }
         .bastide-screensaver-date::first-letter { text-transform: uppercase; }
+        .bastide-screensaver-text {
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: 6vh;
+          text-align: center;
+          font-size: min(3.2vw, 6vh);
+          line-height: 1.2;
+          font-weight: 600;
+        }
+        .bastide-screensaver.dim > div {
+          color: #f3f6fb;
+          opacity: var(--bastide-dim);
+        }
       </style>
       <div class="bastide-screensaver-time"></div>
-      <div class="bastide-screensaver-date"></div>`;
+      <div class="bastide-screensaver-date"></div>
+      <div class="bastide-screensaver-text"></div>`;
     // On the click, not on the press: the press would end on what is below.
     dialog.addEventListener('click', () => this.wake());
     dialog.addEventListener('cancel', (ev) => {
@@ -6102,6 +6123,11 @@ const screensaver = {
     };
     set('time', time);
     set('date', date);
+    const dim = this.dim ? this.config.screensaver_dim : {};
+    const brightness = Math.min(100, Math.max(1, toNumber(dim.brightness) ?? 20));
+    set('text', String(dim.text ?? ''));
+    this.dialog.classList.toggle('dim', this.dim);
+    this.dialog.style.setProperty('--bastide-dim', String(brightness / 100));
   },
 
   close() {
@@ -6111,12 +6137,12 @@ const screensaver = {
   },
 
   // Woken at once, someone was still reading: leave the page as it was.
-  // Otherwise, come back to the chosen view.
+  // Otherwise, and when the clock was turned down, come back to the chosen view.
   wake() {
     const asleep = Date.now() - this.sleptAt;
     this.touched = Date.now();
     this.close();
-    if (asleep > 60000) this.goHome();
+    if (asleep > 60000 || this.dim) this.goHome();
   },
 };
 

@@ -212,10 +212,11 @@ screensaver: 5
 screensaver_path: /my-dashboard/home
 screensaver_users:
   - 0123456789abcdef0123456789abcdef
-screensaver_pause:
+screensaver_dim:
   entity: input_select.presence
   states:
     - Away
+  text: Tap the screen when you are back
 ```
 
 | Option | Default | Description |
@@ -223,7 +224,19 @@ screensaver_pause:
 | `screensaver` | | Minutes without a touch before the time fills the screen. Leave it out for a plain clock. |
 | `screensaver_path` | | View to come back to. When the clock is tapped within a minute, the page stays as it was. |
 | `screensaver_users` | everyone | IDs of the users who get the screensaver, for example only the one of the wall display. An ID is shown on the user's page in the settings. |
+| `screensaver_dim` | | An entity and the states during which the clock is turned down, for example when nobody is home. See below. |
 | `screensaver_pause` | | An entity and the states during which the dashboard stays on screen, for example when nobody is home. |
+
+`screensaver_dim` takes these settings:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `entity`, `states` | | The entity to watch, and the states that turn the clock down. |
+| `brightness` | `20` | Brightness of the digits, in percent. The background is always black. |
+| `after` | `1` | Minutes without a touch before the clock comes back, in place of `screensaver`. |
+| `text` | | A line at the bottom of the screen. |
+
+A tap on the dimmed clock always opens `screensaver_path`, which can then show what is useful on the way in, such as a button that sets the house back to "home". Dark pixels make a screen more discreet, but they only save power on an OLED screen: on an LCD screen, lower the brightness of the device itself.
 
 Once the card has been shown, the screensaver works on every page of Home Assistant until the page is reloaded. Touches inside an embedded web page (an `iframe` card) are not seen by Home Assistant: the clock can come up there while you are reading, a tap brings the page back.
 
