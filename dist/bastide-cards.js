@@ -10,7 +10,7 @@
  *   4. The cards themselves.
  */
 
-const BASTIDE_VERSION = '0.12.0';
+const BASTIDE_VERSION = '0.13.0';
 const BASTIDE_REPO = 'https://github.com/Bolero27/bastide-cards';
 
 /* ------------------------------------------------------------------------ */
@@ -294,12 +294,18 @@ const STRINGS = {
         title: 'Title',
         outdoor_entity: 'Outdoor temperature sensor (optional)',
         season_entity: 'Season (optional)',
+        layout: 'Layout',
+        layout_full: 'Current mode in large type, buttons below',
+        layout_bar: 'One row of buttons',
       },
       entities: {
         title: 'Title',
         icon: 'Icon',
         color: 'Colour',
         entities: 'Entities',
+        layout: 'Layout',
+        layout_rows: 'List',
+        layout_tiles: 'Large tiles',
       },
       agenda: {
         entities: 'Calendars',
@@ -308,17 +314,26 @@ const STRINGS = {
         days: 'Days ahead',
         max_events: 'Events shown',
         swipe_to_hide: 'Swipe an event aside to hide it',
+        compact: 'One line per event, without the title',
       },
       camera: {
         entity: 'Camera',
         title: 'Title',
         name: 'Label on the image',
         entities: 'Devices below the image',
+        compact: 'Only the image, without the title',
       },
       clock: {
         screensaver: 'Full-screen clock after (minutes)',
         screensaver_help: 'After this time without a touch, the time fills the screen. Tap it to come back. Leave empty for a plain clock.',
         screensaver_path: 'View to come back to (optional)',
+        layout: 'Layout',
+        layout_time: 'Time only',
+        layout_bar: 'Bar with the date and the outdoor temperature',
+        outdoor_entity: 'Outdoor temperature sensor (bar)',
+        season_entity: 'Season (bar)',
+        full_screen: 'Hide the menu and the top bar of Home Assistant',
+        full_screen_help: 'As long as this card is on the page. Other views keep them.',
       },
       media: {
         entity: 'Main media player',
@@ -357,6 +372,7 @@ const STRINGS = {
         layout: 'Layout',
         layout_rows: 'List',
         layout_tiles: 'Tiles with target buttons',
+        layout_columns: 'Tall columns with target buttons',
         summary: 'Show the title, status and gauge',
         summary_help: 'Turn off to keep only the devices.',
         central_mode_entity: 'Thermostats mode selector (optional)',
@@ -637,12 +653,18 @@ const STRINGS = {
         title: 'Titre',
         outdoor_entity: 'Capteur de température extérieure (facultatif)',
         season_entity: 'Saison (facultatif)',
+        layout: 'Disposition',
+        layout_full: 'Mode actuel en grand, boutons dessous',
+        layout_bar: 'Une ligne de boutons',
       },
       entities: {
         title: 'Titre',
         icon: 'Icône',
         color: 'Couleur',
         entities: 'Entités',
+        layout: 'Disposition',
+        layout_rows: 'Liste',
+        layout_tiles: 'Grandes tuiles',
       },
       agenda: {
         entities: 'Calendriers',
@@ -651,17 +673,26 @@ const STRINGS = {
         days: 'Jours à afficher',
         max_events: 'Événements affichés',
         swipe_to_hide: 'Glisser un événement sur le côté pour le masquer',
+        compact: 'Une ligne par événement, sans le titre',
       },
       camera: {
         entity: 'Caméra',
         title: 'Titre',
         name: 'Nom sur l’image',
         entities: 'Appareils sous l’image',
+        compact: 'L’image seule, sans le titre',
       },
       clock: {
         screensaver: 'Heure en plein écran après (minutes)',
         screensaver_help: 'Après ce délai sans toucher l’écran, l’heure le remplit. Un appui ramène le tableau de bord. Laissez vide pour une simple horloge.',
         screensaver_path: 'Vue à rouvrir (facultatif)',
+        layout: 'Disposition',
+        layout_time: 'Heure seule',
+        layout_bar: 'Bandeau avec la date et la température extérieure',
+        outdoor_entity: 'Capteur de température extérieure (bandeau)',
+        season_entity: 'Saison (bandeau)',
+        full_screen: 'Cacher le menu et la barre du haut de Home Assistant',
+        full_screen_help: 'Tant que cette carte est sur la page. Les autres vues les gardent.',
       },
       media: {
         entity: 'Lecteur multimédia principal',
@@ -700,6 +731,7 @@ const STRINGS = {
         layout: 'Disposition',
         layout_rows: 'Liste',
         layout_tiles: 'Tuiles avec boutons de consigne',
+        layout_columns: 'Hautes colonnes avec boutons de consigne',
         summary: 'Afficher le titre, l’état et la jauge',
         summary_help: 'Décochez pour ne garder que les appareils.',
         central_mode_entity: 'Sélecteur du mode des thermostats (facultatif)',
@@ -839,6 +871,17 @@ const ACCENTS = ['orange', 'blue', 'pink', 'violet', 'teal', 'yellow', 'green', 
 function accentName(value, fallback = 'orange') {
   return ACCENTS.includes(value) ? value : fallback;
 }
+
+// A card's `layout` setting in the visual editor, the default one first.
+const layoutField = (card, values) => ({
+  name: 'layout',
+  selector: {
+    select: {
+      mode: 'dropdown',
+      options: values.map((value) => ({ value, label: lookup(null, `editor.${card}.layout_${value}`) || value })),
+    },
+  },
+});
 
 // The `scale` option of a card: how many times larger it is drawn. Anything
 // that is not a sensible number leaves the size to the theme.
@@ -1300,6 +1343,53 @@ const BASE_STYLES = `
   ha-card.fx .fx-blink { animation: bc-blink 1.4s ease-in-out infinite; }
   ha-card.fx .fx-glitch-a { animation: bc-glitch-a 0.7s steps(3, end) both; }
   ha-card.fx .fx-glitch-b { animation: bc-glitch-b 0.7s steps(3, end) both; }
+
+  /* No frame: what the card shows stands on the page by itself. */
+  ha-card.plain {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    clip-path: none;
+    overflow: visible;
+  }
+  ha-card.plain .content { padding: 0; }
+
+  /* As tall as the place the card was given in the dashboard. */
+  ha-card.fit { height: 100%; }
+  ha-card.fit .content {
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Panels side by side, as tall as the card: thermostats, commands. */
+  .panels {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .panel {
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--primary-text-color);
+    background: var(--ha-card-background, var(--card-background-color));
+    border: 1px solid var(--divider-color);
+    border-top: 3px solid var(--divider-color);
+    border-radius: 12px;
+  }
+  ha-card:not(.plain) .panel { background: var(--bc-surface); }
+  .panel.active { border-top-color: var(--accent); }
+  ha-card.hud .panel {
+    border-width: 3px 0 0;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%);
+  }
   ha-card:not(.fx) .fx-sweep { display: none; }
   @media (prefers-reduced-motion: reduce) {
     ha-card *, ha-card { animation: none !important; transition: none !important; }
@@ -1370,12 +1460,14 @@ const ui = {
       </div>`;
   },
 
-  // Plus and minus buttons that change a thermostat's target.
-  steps({ entityId, target, step = 0.5, labels }) {
+  // Plus and minus buttons that change a thermostat's target. With a `value`,
+  // the target is written between them, and the card lays the three out.
+  steps({ entityId, target, step = 0.5, labels, value }) {
     const button = (delta, sign, label) => `
       <button type="button" class="step" aria-label="${escapeHtml(label)}"
         ${ui.action('climate.set_temperature', { entity_id: entityId, temperature: Number((Math.round((target + delta) / step) * step).toFixed(2)) })}>
         <span>${sign}</span></button>`;
+    if (value) return `${button(-step, '−', labels.down)}<span class="column-value">${escapeHtml(value)}</span>${button(step, '+', labels.up)}`;
     return `<div class="steps">${button(-step, '−', labels.down)}${button(step, '+', labels.up)}</div>`;
   },
 
@@ -1864,6 +1956,72 @@ const CLIMATE_STYLES = `
     transform: translateY(-4px);
     box-shadow: 0 16px 30px -16px var(--accent);
   }
+
+  /* Columns layout: room and mode, large temperature, target between the buttons. */
+  .panels.columns { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .column-top {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .column-top .tile-name {
+    max-width: 100%;
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .panel.active .tile-mode { color: var(--accent); }
+  .column-temp {
+    font-size: 60px;
+    line-height: 70px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .column-temp .tile-unit { font-size: 30px; }
+  .column-target {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    line-height: 17px;
+    color: var(--secondary-text-color);
+  }
+  .column-steps {
+    align-self: stretch;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .column-steps .step {
+    width: 40px;
+    height: 54px;
+    flex-shrink: 0;
+    font-size: 26px;
+    color: var(--primary-text-color);
+    background: var(--bc-surface);
+  }
+  .column-value {
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--primary-text-color);
+  }
+  ha-card.hud .column-top .tile-name { font-size: 22px; letter-spacing: 0.06em; }
+  ha-card.hud .column-top .tile-mode { font-size: 16px; }
+  ha-card.hud .column-temp {
+    font-family: var(--ha-font-family-heading, inherit);
+    font-size: 74px;
+    font-style: italic;
+    font-weight: 800;
+  }
+  ha-card.hud .column-value {
+    font-family: var(--ha-font-family-heading, inherit);
+    font-weight: 700;
+  }
 `;
 
 class BastideClimateCard extends BastideCard {
@@ -1889,15 +2047,7 @@ class BastideClimateCard extends BastideCard {
         },
         { name: 'season_entity', selector: { entity: { filter: [{ domain: 'input_select' }, { domain: 'select' }, { domain: 'sensor' }] } } },
         { name: 'presence_entity', selector: { entity: {} } },
-        {
-          name: 'layout',
-          selector: {
-            select: {
-              mode: 'dropdown',
-              options: ['rows', 'tiles'].map((value) => ({ value, label: lookup(null, `editor.climate.layout_${value}`) || value })),
-            },
-          },
-        },
+        layoutField('climate', ['rows', 'tiles', 'columns']),
         { name: 'summary', default: true, selector: { boolean: {} } },
         { name: 'central_mode_entity', selector: { entity: { filter: [{ domain: 'select' }, { domain: 'input_select' }] } } },
         {
@@ -1944,6 +2094,12 @@ class BastideClimateCard extends BastideCard {
 
   edgeAccent() {
     return this._accent || 'neutral';
+  }
+
+  // Columns on their own need no frame around them.
+  cardClasses() {
+    if (this._config.layout !== 'columns') return [];
+    return ['fit', this._config.summary === false ? 'plain' : ''];
   }
 
   // Heat pumps or boilers, with an optional display name each.
@@ -1999,6 +2155,32 @@ class BastideClimateCard extends BastideCard {
           <span class="tile-target">${target ? `${escapeHtml(t('target'))} <strong>${escapeHtml(target)}</strong>` : ''}</span>
           ${steps}
         </div>
+      </div>`;
+  }
+
+  _columnHtml(s) {
+    const hass = this._hass;
+    const t = (key, vars) => this.t(`climate.${key}`, vars);
+    const active = !['off', 'unavailable', 'missing'].includes(s.mode);
+    const moving = s.mode === 'heating' || s.mode === 'cooling';
+    const icon = s.mode === 'cooling' ? 'mdi:snowflake' : 'mdi:fan';
+    const steps = s.target !== null && s.entityId.startsWith('climate.')
+      ? ui.steps({
+        entityId: s.entityId,
+        target: s.target,
+        step: s.step,
+        labels: { down: `${s.name}: ${t('lower')}`, up: `${s.name}: ${t('raise')}` },
+        value: `${formatNumber(hass, s.target)}°`,
+      })
+      : '';
+    return `
+      <div class="panel accent-${s.kind}${active ? ' active' : ''}">
+        <div class="column-top">
+          <button type="button" class="tile-name" data-entity="${escapeHtml(s.entityId)}">${escapeHtml(s.name)}</button>
+          <span class="tile-mode"><ha-icon class="${moving ? 'fx-spin' : ''}" icon="${icon}"></ha-icon>${escapeHtml(t(s.mode))}</span>
+        </div>
+        <button type="button" class="column-temp" data-entity="${escapeHtml(s.entityId)}">${s.current === null ? '—' : escapeHtml(formatNumber(hass, s.current, 1))}<span class="tile-unit">°</span></button>
+        <div class="column-target">${steps ? `<span>${escapeHtml(t('target'))}</span><div class="column-steps">${steps}</div>` : ''}</div>
       </div>`;
   }
 
@@ -2095,7 +2277,10 @@ class BastideClimateCard extends BastideCard {
 
     this._accent = accent;
     let body;
-    if (config.layout === 'tiles') {
+    if (config.layout === 'columns') {
+      body = (heatPumps.length ? `<div class="panels columns">${heatPumps.map((s) => this._columnHtml(s)).join('')}</div>` : '')
+        + boilers.map((s) => this._stripHtml(s, unit)).join('');
+    } else if (config.layout === 'tiles') {
       body = (heatPumps.length ? `<div class="tiles">${heatPumps.map((s) => this._tileHtml(s, unit)).join('')}</div>` : '')
         + boilers.map((s) => this._stripHtml(s, unit)).join('');
     } else {
@@ -2338,6 +2523,23 @@ const PRESENCE_STYLES = `
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
+
+  /* Bar layout: only the buttons, icon and name side by side. */
+  ha-card.bar .content { padding: 0 6px; }
+  ha-card.bar .modes {
+    flex: 1;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+  ha-card.bar .mode {
+    min-height: 62px;
+    padding: 0 4px;
+    background: var(--ha-card-background, var(--card-background-color));
+    --mdc-icon-size: 24px;
+  }
+  ha-card.bar .mode.active { background: var(--accent); }
+  ha-card.bar .mode-inner { flex-direction: row; gap: 8px; }
+  ha-card.bar .mode-name { font-size: 15px; }
+  ha-card.hud.bar .mode-name { font-size: 18px; letter-spacing: 0.05em; }
 `;
 
 class BastidePresenceCard extends BastideCard {
@@ -2352,6 +2554,7 @@ class BastidePresenceCard extends BastideCard {
         { name: 'title', selector: { text: {} } },
         { name: 'outdoor_entity', selector: { entity: { filter: { domain: 'sensor', device_class: 'temperature' } } } },
         { name: 'season_entity', selector: { entity: { filter: [{ domain: 'input_select' }, { domain: 'select' }, { domain: 'sensor' }] } } },
+        layoutField('presence', ['full', 'bar']),
       ],
       computeLabel: (schema) => (schema.name ? lookup(null, `editor.presence.${schema.name}`) : undefined),
     };
@@ -2370,6 +2573,10 @@ class BastidePresenceCard extends BastideCard {
 
   edgeAccent() {
     return this._accent || 'orange';
+  }
+
+  cardClasses() {
+    return this._config.layout === 'bar' ? ['plain', 'fit', 'bar'] : [];
   }
 
   watchedEntities() {
@@ -2435,6 +2642,8 @@ class BastidePresenceCard extends BastideCard {
           </span>
         </button>`;
     }).join('');
+    const modesHtml = `<div class="modes" role="group" aria-label="${escapeHtml(t('modes'))}">${modes}</div>`;
+    if (config.layout === 'bar') return modesHtml;
 
     return `
       <div class="presence">
@@ -2444,7 +2653,7 @@ class BastidePresenceCard extends BastideCard {
         </div>
         <div class="presence-side">${outdoorHtml}${seasonHtml}</div>
       </div>
-      <div class="modes" role="group" aria-label="${escapeHtml(t('modes'))}">${modes}</div>`;
+      ${modesHtml}`;
   }
 }
 
@@ -2461,7 +2670,53 @@ const DOMAIN_ICONS = {
 };
 const IDLE_STATES = ['off', 'idle', 'standby', 'unavailable', 'unknown', 'closed', 'locked', 'not_home'];
 
+const ENTITIES_STYLES = `
+  .command {
+    cursor: pointer;
+    text-align: left;
+  }
+  .command-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--secondary-text-color);
+    --mdc-icon-size: 24px;
+  }
+  .command.active .command-top { color: var(--accent); }
+  .command-state {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .command-text {
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .command .name { font-size: 16px; }
+  .command:active { filter: brightness(1.35); }
+  ha-card.hud .command-state {
+    font-family: var(--ha-font-family-heading, inherit);
+    font-size: 16px;
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  ha-card.hud .command .name { font-size: 16px; letter-spacing: 0.05em; }
+`;
+
 class BastideEntitiesCard extends BastideCard {
+  static get styles() {
+    return ENTITIES_STYLES;
+  }
+
   static getConfigForm() {
     return {
       schema: [
@@ -2477,6 +2732,7 @@ class BastideEntitiesCard extends BastideCard {
           },
         },
         { name: 'entities', selector: { entity: { multiple: true } } },
+        layoutField('entities', ['rows', 'tiles']),
       ],
       computeLabel: (schema) => (schema.name ? lookup(null, `editor.entities.${schema.name}`) : undefined),
     };
@@ -2490,6 +2746,36 @@ class BastideEntitiesCard extends BastideCard {
 
   getCardSize() {
     return 1 + Math.max(1, this._items().length);
+  }
+
+  // Tiles without a title need no frame around them.
+  cardClasses() {
+    if (this._config.layout !== 'tiles') return [];
+    return ['fit', this._config.title ? '' : 'plain'];
+  }
+
+  // One large button per entity: a tap switches what can be switched, and
+  // opens the details of the rest.
+  _tilesHtml(items, accent) {
+    const hass = this._hass;
+    const tiles = items.map((item) => {
+      const { stateObj, usable, canToggle, name, icon } = describeEntity(hass, item);
+      const active = usable && !IDLE_STATES.includes(stateObj.state);
+      let state = this.t('entities.missing');
+      if (stateObj) state = usable ? formatState(hass, stateObj) : this.t('entities.unavailable');
+      const action = canToggle
+        ? `aria-pressed="${stateObj.state === 'on' ? 'true' : 'false'}" ${ui.action('homeassistant.toggle', { entity_id: item.entity })}`
+        : `data-entity="${escapeHtml(item.entity)}"`;
+      return `
+        <button type="button" class="panel command accent-${accent}${active ? ' active' : ''}" ${action}>
+          <span class="command-top"><ha-icon icon="${escapeHtml(icon)}"></ha-icon><span class="command-state">${escapeHtml(state)}</span></span>
+          <span class="command-text">
+            <span class="name">${escapeHtml(name)}</span>
+            ${item.secondary ? `<span class="state">${escapeHtml(item.secondary)}</span>` : ''}
+          </span>
+        </button>`;
+    }).join('');
+    return `<div class="panels">${tiles}</div>`;
   }
 
   // Entities given as `light.x` or as `{ entity, name, icon }`.
@@ -2511,6 +2797,7 @@ class BastideEntitiesCard extends BastideCard {
     this._accent = accent;
     const header = ui.header({ icon: config.icon || 'mdi:view-list', title: config.title || '', accent });
     if (!items.length) return header + ui.setup(this.t('entities.setup'));
+    if (config.layout === 'tiles') return (config.title ? header : '') + this._tilesHtml(items, accent);
     return header + ui.list(entityRowsHtml(this, items, accent));
   }
 }
@@ -2628,6 +2915,44 @@ const AGENDA_STYLES = `
     font-size: 12px;
   }
   ha-card.hud .swipe-under { font-family: var(--ha-font-family-heading, inherit); font-style: italic; }
+
+  /* Compact: no title, one line per event. */
+  ha-card.compact .content { padding: 8px 16px; }
+  ha-card.compact .events { min-height: 0; overflow: hidden; }
+  ha-card.compact .event {
+    box-sizing: border-box;
+    height: 44px;
+    padding: 0;
+    gap: 12px;
+  }
+  ha-card.compact .event-date {
+    width: 62px;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  ha-card.compact .event-day {
+    width: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--accent);
+  }
+  ha-card.compact .event-text {
+    flex: 1;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  ha-card.compact .event-text .name { min-width: 0; font-size: 16px; }
+  ha-card.compact .event-text .state { flex-shrink: 0; font-size: 14px; white-space: nowrap; }
+  ha-card.hud.compact .event-day { font-family: var(--ha-font-family-heading, inherit); font-size: 16px; font-weight: 700; }
+  ha-card.hud.compact .event-num { font-size: 24px; }
+  ha-card.hud.compact .event-text .name { font-size: 17px; }
 `;
 
 class BastideAgendaCard extends BastideCard {
@@ -2658,6 +2983,7 @@ class BastideAgendaCard extends BastideCard {
           ],
         },
         { name: 'swipe_to_hide', selector: { boolean: {} } },
+        { name: 'compact', selector: { boolean: {} } },
       ],
       computeLabel: (schema) => (schema.name ? lookup(null, `editor.agenda.${schema.name}`) : undefined),
     };
@@ -2674,6 +3000,10 @@ class BastideAgendaCard extends BastideCard {
 
   edgeAccent() {
     return accentName(this._config?.color, 'violet');
+  }
+
+  cardClasses() {
+    return this._config.compact ? ['fit', 'compact'] : [];
   }
 
   watchedEntities() {
@@ -2739,7 +3069,8 @@ class BastideAgendaCard extends BastideCard {
     const config = this._config;
     const t = (key, vars) => this.t(`agenda.${key}`, vars);
     const accent = accentName(config.color, 'violet');
-    const header = ui.header({ icon: 'mdi:calendar', title: config.title || t('title'), accent });
+    const compact = Boolean(config.compact);
+    const header = compact ? '' : ui.header({ icon: 'mdi:calendar', title: config.title || t('title'), accent });
     if (!entityList(config.entities).length) return header + ui.setup(t('setup'));
     if (this._error) return header + ui.setup(t('error'));
     if (!this._events) return header;
@@ -2765,7 +3096,7 @@ class BastideAgendaCard extends BastideCard {
 
     const rows = events.map((event) => {
       const when = event.allDay ? t('all_day') : `${time.format(event.start)} – ${time.format(event.end)}`;
-      const detail = event.location ? `${when} · ${event.location}` : when;
+      const detail = event.location && !compact ? `${when} · ${event.location}` : when;
       const row = `
         <div class="event">
           <div class="event-date">
@@ -4362,18 +4693,36 @@ const CAMERA_STYLES = `
     background: var(--accent);
   }
   ha-card.hud .cam-label, ha-card.hud .cam-rec { font-family: var(--ha-font-family-heading, inherit); }
+
+  /* Compact: the image alone, as tall as its place in the dashboard. */
+  ha-card.compact .cam {
+    flex: 1 1 auto;
+    min-height: 0;
+    border-width: 3px 0 0;
+    border-color: var(--accent);
+  }
+  ha-card.compact .cam img { position: absolute; inset: 0; }
 `;
+
+// What a list or a tile needs to know about one of its entities.
+function describeEntity(hass, item) {
+  const stateObj = hass.states[item.entity];
+  const domain = item.entity.split('.')[0];
+  const usable = isUsable(stateObj);
+  return {
+    stateObj,
+    usable,
+    canToggle: usable && TOGGLE_DOMAINS.includes(domain),
+    name: item.name || stateObj?.attributes?.friendly_name || item.entity,
+    icon: item.icon || stateObj?.attributes?.icon || DOMAIN_ICONS[domain] || 'mdi:circle-outline',
+  };
+}
 
 function entityRowsHtml(card, items, accent) {
   const hass = card._hass;
   return items.map((item) => {
-    const stateObj = hass.states[item.entity];
-    const domain = item.entity.split('.')[0];
-    const name = item.name || stateObj?.attributes?.friendly_name || item.entity;
-    const icon = item.icon || stateObj?.attributes?.icon || DOMAIN_ICONS[domain] || 'mdi:circle-outline';
+    const { stateObj, usable, canToggle, name, icon } = describeEntity(hass, item);
     if (!stateObj) return ui.toggleRow({ entityId: item.entity, icon, name, state: card.t('entities.missing'), accent });
-    const usable = isUsable(stateObj);
-    const canToggle = usable && TOGGLE_DOMAINS.includes(domain);
     const on = stateObj.state === 'on';
     return ui.toggleRow({
       entityId: item.entity,
@@ -4400,6 +4749,7 @@ class BastideCameraCard extends BastideCard {
         { name: 'title', selector: { text: {} } },
         { name: 'name', selector: { text: {} } },
         { name: 'entities', selector: { entity: { multiple: true } } },
+        { name: 'compact', selector: { boolean: {} } },
       ],
       computeLabel: (schema) => (schema.name ? lookup(null, `editor.camera.${schema.name}`) : undefined),
     };
@@ -4416,6 +4766,10 @@ class BastideCameraCard extends BastideCard {
 
   edgeAccent() {
     return accentName(this._config?.color, 'pink');
+  }
+
+  cardClasses() {
+    return this._config.compact ? ['fit', 'plain', 'compact'] : [];
   }
 
   watchedEntities() {
@@ -4442,7 +4796,7 @@ class BastideCameraCard extends BastideCard {
     const config = this._config;
     const hass = this._hass;
     const accent = accentName(config.color, 'pink');
-    const header = ui.header({ icon: 'mdi:cctv', title: config.title || '', accent });
+    const header = config.compact ? '' : ui.header({ icon: 'mdi:cctv', title: config.title || '', accent });
     const stateObj = config.entity ? hass.states[config.entity] : undefined;
     this._src = isUsable(stateObj) ? stateObj.attributes?.entity_picture : null;
     const label = config.name || stateObj?.attributes?.friendly_name || '';
@@ -4464,13 +4818,6 @@ class BastideCameraCard extends BastideCard {
 /* ------------------------------------------------------------------------ */
 
 const NAV_STYLES = `
-  ha-card.plain {
-    background: none;
-    border: 0;
-    box-shadow: none;
-    clip-path: none;
-  }
-  ha-card.plain .content { padding: 0; }
   .nav {
     display: flex;
     flex-wrap: wrap;
@@ -4504,6 +4851,35 @@ const NAV_STYLES = `
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
+  /* Buttons layout: the views as large buttons, on the right. */
+  .nav.buttons {
+    flex: 1;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 0 6px;
+    border-bottom: 0;
+  }
+  .nav.buttons .nav-item {
+    min-height: 50px;
+    margin: 0;
+    box-sizing: border-box;
+    border: 2px solid var(--divider-color);
+    border-radius: 12px;
+    color: var(--primary-text-color);
+    --mdc-icon-size: 23px;
+  }
+  .nav.buttons .nav-item.active, .nav.buttons .nav-item:hover { border-color: var(--accent); }
+  .nav.buttons .nav-item.active { background: var(--accent); color: var(--bc-on-accent); }
+  .nav.buttons .nav-item.active ha-icon { color: var(--bc-on-accent); }
+  ha-card.hud .nav.buttons .nav-item {
+    border-radius: 0;
+    transform: skewX(-12deg);
+    letter-spacing: 0.06em;
+  }
+  ha-card.hud .nav.buttons .nav-item > * { transform: skewX(12deg); }
+  ha-card.hud .nav.buttons .nav-item:active { filter: brightness(1.35); }
+
   /* On a phone, the bar can sit at the bottom of the screen. */
   @media (max-width: 600px) {
     ha-card.bottom {
@@ -4552,8 +4928,17 @@ class BastideNavCard extends BastideCard {
     return [];
   }
 
+  _buttons() {
+    return this._config?.layout === 'buttons';
+  }
+
+  // Large buttons stay where they are, on phones too.
+  _atBottom() {
+    return this._config?.mobile === 'bottom' && !this._buttons();
+  }
+
   cardClasses() {
-    return ['plain', this._config?.mobile === 'bottom' ? 'bottom' : ''];
+    return ['plain', this._buttons() ? 'fit' : '', this._atBottom() ? 'bottom' : ''];
   }
 
   connectedCallback() {
@@ -4561,7 +4946,7 @@ class BastideNavCard extends BastideCard {
     // Lets other cards keep their own bottom panels above this bar.
     this._phone = window.matchMedia('(max-width: 600px)');
     this._onPhone = () => document.documentElement.style.setProperty(
-      '--bastide-bottom-bar', this._phone.matches && this._config?.mobile === 'bottom' ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px');
+      '--bastide-bottom-bar', this._phone.matches && this._atBottom() ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px');
     this._phone.addEventListener('change', this._onPhone);
     this._onPhone();
     if (!this._onLocation) {
@@ -4601,7 +4986,7 @@ class BastideNavCard extends BastideCard {
         ${active ? 'aria-current="page"' : ''} data-local="nav:${escapeHtml(item.path || '')}">
         <ha-icon icon="${escapeHtml(item.icon || 'mdi:circle-outline')}"></ha-icon><span>${escapeHtml(item.label || '')}</span></button>`;
     }).join('');
-    return `<nav class="nav" style="--items: ${Math.max(1, items.length)}" aria-label="${escapeHtml(this.t('nav.aria'))}">${links}</nav>`;
+    return `<nav class="nav${this._buttons() ? ' buttons' : ''}" style="--items: ${Math.max(1, items.length)}" aria-label="${escapeHtml(this.t('nav.aria'))}">${links}</nav>`;
   }
 }
 
@@ -5961,11 +6346,17 @@ function clockTexts(hass) {
   const now = new Date();
   const make = (options) => new Intl.DateTimeFormat(locale, options).format(now);
   const time = { hour: '2-digit', minute: '2-digit', hour12 };
-  const date = { weekday: 'long', day: 'numeric', month: 'long' };
+  const day = { day: 'numeric', month: 'long' };
+  const texts = (zone) => ({
+    time: make({ ...time, ...zone }),
+    date: make({ weekday: 'long', ...day, ...zone }),
+    weekday: make({ weekday: 'long', ...zone }),
+    day: make({ ...day, ...zone }),
+  });
   try {
-    return { time: make({ ...time, timeZone }), date: make({ ...date, timeZone }) };
+    return texts({ timeZone });
   } catch (err) {
-    return { time: make(time), date: make(date) };
+    return texts({});
   }
 }
 
@@ -6146,14 +6537,51 @@ const screensaver = {
   },
 };
 
+// A wall display gives its whole screen to one view: the menu and the top bar
+// of Home Assistant are hidden as long as the card that asks for it is on the
+// page. Both live in elements above the card, so the rules are added there.
+const FULL_SCREEN_RULES = {
+  'ha-drawer': `
+    .sidebar-shell { display: none !important; }
+    .app-content { padding-inline-start: 0 !important; }`,
+  'hui-root': `
+    :host {
+      --header-height: 0px !important;
+      --ha-view-sections-row-gap: 16px !important;
+      --ha-view-sections-column-gap: 24px !important;
+      --ha-section-grid-row-gap: 16px !important;
+      --ha-section-grid-column-gap: 16px !important;
+    }
+    .header { display: none !important; }`,
+};
+
+const fullScreen = {
+  card: null,
+  styles: [],
+
+  open(card) {
+    if (this.card === card || this.card?.isConnected) return;
+    this.close(this.card);
+    this.card = card;
+    for (let node = card; node; node = node.parentNode || node.host) {
+      const rules = FULL_SCREEN_RULES[node.localName];
+      if (!rules || !node.shadowRoot) continue;
+      const style = document.createElement('style');
+      style.textContent = rules;
+      node.shadowRoot.appendChild(style);
+      this.styles.push(style);
+    }
+  },
+
+  close(card) {
+    if (this.card !== card) return;
+    for (const style of this.styles) style.remove();
+    this.styles = [];
+    this.card = null;
+  },
+};
+
 const CLOCK_STYLES = `
-  ha-card.plain {
-    background: none;
-    border: 0;
-    box-shadow: none;
-    clip-path: none;
-  }
-  ha-card.plain .content { padding: 0; }
   .clock {
     align-self: flex-end;
     font-size: 38px;
@@ -6168,6 +6596,54 @@ const CLOCK_STYLES = `
     font-style: italic;
     font-weight: 800;
   }
+
+  /* Bar layout: the time with the date, then the outdoor temperature. */
+  .bar {
+    flex: 1;
+    min-height: 62px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+  .bar-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .bar-lines {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .bar-lines span { display: block; }
+  .bar-lines span::first-letter { text-transform: uppercase; }
+  .bar-soft { color: var(--secondary-text-color); }
+  .bar .clock { align-self: center; font-size: 58px; line-height: 62px; }
+  .bar-outdoor { font-size: 36px; line-height: 44px; font-weight: 600; white-space: nowrap; }
+  .bar-small { font-size: 14px; line-height: 18px; }
+  .bar-small .bar-soft { font-weight: 400; }
+  ha-card.hud .bar .clock { font-size: 71px; }
+  ha-card.hud .bar-lines { font-family: var(--ha-font-family-heading, inherit); font-size: 21px; }
+  ha-card.hud .bar-outdoor {
+    font-family: var(--ha-font-family-heading, inherit);
+    font-size: 43px;
+    font-style: italic;
+    font-weight: 800;
+  }
+  ha-card.hud .bar-small { font-family: inherit; font-size: 14px; }
+  ha-card.hud .bar-season {
+    font-family: var(--ha-font-family-heading, inherit);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
 `;
 
 class BastideClockCard extends BastideCard {
@@ -6180,6 +6656,10 @@ class BastideClockCard extends BastideCard {
       schema: [
         { name: 'screensaver', selector: { number: { min: 0, max: 120, step: 1, mode: 'box' } } },
         { name: 'screensaver_path', selector: { text: {} } },
+        layoutField('clock', ['time', 'bar']),
+        { name: 'outdoor_entity', selector: { entity: { filter: { domain: 'sensor', device_class: 'temperature' } } } },
+        { name: 'season_entity', selector: { entity: { filter: [{ domain: 'input_select' }, { domain: 'select' }, { domain: 'sensor' }] } } },
+        { name: 'full_screen', selector: { boolean: {} } },
       ],
       computeLabel: (schema) => (schema.name ? lookup(null, `editor.clock.${schema.name}`) : undefined),
       computeHelper: (schema) => (schema.name ? lookup(null, `editor.clock.${schema.name}_help`) : undefined),
@@ -6199,7 +6679,12 @@ class BastideClockCard extends BastideCard {
   }
 
   cardClasses() {
-    return ['plain'];
+    return ['plain', this._config.layout === 'bar' ? 'fit' : ''];
+  }
+
+  watchedEntities() {
+    const config = this._config;
+    return config.layout === 'bar' ? [config.outdoor_entity, config.season_entity].filter(Boolean) : [];
   }
 
   connectedCallback() {
@@ -6210,20 +6695,34 @@ class BastideClockCard extends BastideCard {
   disconnectedCallback() {
     clearInterval(this._timer);
     this._timer = null;
+    fullScreen.close(this);
   }
 
   _tick() {
-    const el = this.shadowRoot.querySelector('.clock');
-    if (!el) return;
-    const { time } = clockTexts(this._hass);
-    if (el.textContent !== time) el.textContent = time;
+    if (!this._config || !this._hass) return;
+    this._syncFullScreen();
+    const texts = clockTexts(this._hass);
+    for (const el of this.shadowRoot.querySelectorAll('[data-clock]')) {
+      const text = texts[el.dataset.clock];
+      if (el.textContent !== text) el.textContent = text;
+    }
+  }
+
+  // `screensaver_users` names the users of the wall display.
+  _onWallDisplay() {
+    const users = this._config.screensaver_users;
+    return !Array.isArray(users) || users.includes(this._hass.user?.id);
   }
 
   _hasScreensaver() {
-    const config = this._config;
-    const users = config.screensaver_users;
-    return toNumber(config.screensaver) > 0
-      && (!Array.isArray(users) || users.includes(this._hass.user?.id));
+    return toNumber(this._config.screensaver) > 0 && this._onWallDisplay();
+  }
+
+  // Never while the dashboard is being edited: the menus are needed there.
+  _syncFullScreen() {
+    const editing = this.preview || new URLSearchParams(window.location.search).get('edit') === '1';
+    if (this._config.full_screen && this.isConnected && !editing && this._onWallDisplay()) fullScreen.open(this);
+    else fullScreen.close(this);
   }
 
   onLocal(action) {
@@ -6231,8 +6730,11 @@ class BastideClockCard extends BastideCard {
   }
 
   renderContent() {
-    const { time } = clockTexts(this._hass);
+    const hass = this._hass;
+    const config = this._config;
+    const { time, weekday, day } = clockTexts(hass);
     const active = this._hasScreensaver();
+    this._syncFullScreen();
     // Not in the dashboard editor, where it would cover the settings.
     if (this.isConnected && !this.preview) {
       if (active) {
@@ -6244,9 +6746,37 @@ class BastideClockCard extends BastideCard {
         screensaver.stop();
       }
     }
-    return active
-      ? `<button type="button" class="clock" data-local="sleep" title="${escapeHtml(this.t('clock.sleep'))}">${escapeHtml(time)}</button>`
-      : `<div class="clock">${escapeHtml(time)}</div>`;
+    const clock = active
+      ? `<button type="button" class="clock" data-clock="time" data-local="sleep" title="${escapeHtml(this.t('clock.sleep'))}">${escapeHtml(time)}</button>`
+      : `<div class="clock" data-clock="time">${escapeHtml(time)}</div>`;
+    if (config.layout !== 'bar') return clock;
+
+    const outdoorState = config.outdoor_entity ? hass.states[config.outdoor_entity] : undefined;
+    const outdoor = entityNumber(hass, config.outdoor_entity);
+    const unit = outdoorState?.attributes?.unit_of_measurement || hass.config?.unit_system?.temperature || '°C';
+    const seasonState = config.season_entity ? hass.states[config.season_entity] : undefined;
+    const outdoorHtml = outdoor === null
+      ? ''
+      : `<button type="button" class="bar-outdoor" data-entity="${escapeHtml(config.outdoor_entity)}">${escapeHtml(formatTemperature(hass, outdoor, unit, 1))}</button>`;
+    const seasonHtml = isUsable(seasonState)
+      ? `<button type="button" class="bar-season" data-entity="${escapeHtml(config.season_entity)}">${escapeHtml(formatState(hass, seasonState))}</button>`
+      : '';
+    const side = outdoorHtml || seasonHtml ? `
+        <div class="bar-group">
+          ${outdoorHtml}
+          <div class="bar-lines bar-small">
+            ${outdoorHtml ? `<span class="bar-soft">${escapeHtml(this.t('presence.outdoor'))}</span>` : ''}
+            ${seasonHtml}
+          </div>
+        </div>` : '';
+    return `
+      <div class="bar">
+        <div class="bar-group">
+          ${clock}
+          <div class="bar-lines"><span data-clock="weekday">${escapeHtml(weekday)}</span><span class="bar-soft" data-clock="day">${escapeHtml(day)}</span></div>
+        </div>
+        ${side}
+      </div>`;
   }
 }
 

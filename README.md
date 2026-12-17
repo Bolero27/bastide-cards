@@ -79,8 +79,8 @@ presence_entity: input_select.presence
 | `title` | `Heating & cooling` | Card title. The default title is translated. |
 | `gauge_min` | `-10` | Lowest temperature on the gauge. |
 | `gauge_max` | `25` | Highest temperature on the gauge. |
-| `layout` | `rows` | `rows`: one line per device. `tiles`: one tile per heat pump with its room temperature and − / + buttons for the target, and a strip per boiler. |
-| `summary` | `true` | `false` keeps only the devices: no title, status line, gauge or presence. With `layout: tiles`, the card becomes a plain row of thermostats. |
+| `layout` | `rows` | `rows`: one line per device. `tiles`: one tile per heat pump with its room temperature and − / + buttons for the target, and a strip per boiler. `columns`: one tall column per heat pump, with a large temperature and the target between − and +. |
+| `summary` | `true` | `false` keeps only the devices: no title, status line, gauge or presence. With `layout: tiles` or `columns`, the card becomes a plain row of thermostats. |
 | `central_mode_entity` | | A `select` holding the common mode of your thermostats, shown as a row of buttons. |
 | `central_modes` | | Limit the buttons to these options of `central_mode_entity`. |
 
@@ -123,6 +123,7 @@ modes:
 | `outdoor_entity` | | Outdoor temperature sensor. |
 | `season_entity` | | Shown as a chip (`input_select`, `select` or `sensor`). |
 | `modes` | | Per mode: `icon` and `color` (one of the accent names below). Common mode names get an icon automatically. |
+| `layout` | `full` | `bar`: only the row of buttons, without the current mode in large type, the temperature and the season. |
 
 ## Entities card
 
@@ -146,6 +147,7 @@ entities:
 | `icon` | `mdi:view-list` | Icon next to the title. |
 | `color` | `orange` | Accent colour, one of the accent names below. |
 | `entities` | | Entity IDs, or objects with `entity`, and optionally `name`, `icon` and `secondary`. |
+| `layout` | `rows` | `tiles`: one large button per entity. A tap switches lights, switches and the like, and opens the details of other entities. Without a `title`, the tiles stand on the page without a frame. |
 
 ## Agenda card
 
@@ -168,6 +170,7 @@ color: violet
 | `max_events` | `5` | How many events to show. |
 | `color` | `violet` | Accent colour. |
 | `swipe_to_hide` | `false` | Swipe an event to the side to hide it. Hidden events are remembered in this browser only, until they end; a link under the list shows them again. Handy for a calendar of upcoming releases. |
+| `compact` | `false` | No title and one line per event, without its place. |
 
 ## Camera card
 
@@ -183,6 +186,8 @@ entities:
   - entity: input_boolean.security_mode
     name: Security mode
 ```
+
+With `compact: true`, the title goes away and the image fills the height given to the card.
 
 ## Navigation card
 
@@ -201,6 +206,8 @@ items:
     path: /my-dashboard/heating
     color: orange
 ```
+
+With `layout: buttons`, the views are large buttons on the right, for a wall display.
 
 ## Clock card
 
@@ -223,9 +230,13 @@ screensaver_dim:
 | --- | --- | --- |
 | `screensaver` | | Minutes without a touch before the time fills the screen. Leave it out for a plain clock. |
 | `screensaver_path` | | View to come back to. When the clock is tapped within a minute, the page stays as it was. |
-| `screensaver_users` | everyone | IDs of the users who get the screensaver, for example only the one of the wall display. An ID is shown on the user's page in the settings. |
+| `screensaver_users` | everyone | IDs of the users who get the screensaver and `full_screen`, for example only the one of the wall display. An ID is shown on the user's page in the settings. |
 | `screensaver_dim` | | An entity and the states during which the clock is turned down, for example when nobody is home. See below. |
 | `screensaver_pause` | | An entity and the states during which the dashboard stays on screen, for example when nobody is home. |
+| `layout` | `time` | `bar`: the time in large type on the left, the day and date next to it, then the outdoor temperature and the season. |
+| `outdoor_entity` | | Outdoor temperature sensor, for the bar. |
+| `season_entity` | | Season, for the bar (`input_select`, `select` or `sensor`). |
+| `full_screen` | `false` | Hides the menu and the top bar of Home Assistant as long as the card is on the page. See [Wall displays](#wall-displays). |
 
 `screensaver_dim` takes these settings:
 
@@ -239,6 +250,78 @@ screensaver_dim:
 A tap on the dimmed clock always opens `screensaver_path`, which can then show what is useful on the way in, such as a button that sets the house back to "home". Dark pixels make a screen more discreet, but they only save power on an OLED screen: on an LCD screen, lower the brightness of the device itself.
 
 Once the card has been shown, the screensaver works on every page of Home Assistant until the page is reloaded. Touches inside an embedded web page (an `iframe` card) are not seen by Home Assistant: the clock can come up there while you are reading, a tap brings the page back.
+
+## Wall displays
+
+On a tablet or a smart display that always shows the same view, the menu and the top bar of Home Assistant take a good part of the screen. `full_screen: true` on the [clock card](#clock-card) hides both while that view is open, and tightens the margins. They come back on every other view, and while the dashboard is being edited. List the user of the wall display in `screensaver_users` to keep them for everyone else, and add a navigation card so that there is a way out.
+
+This view fits a 1280 × 800 screen without scrolling. It is a *sections* view with `max_columns: 3` and one section across the three columns, so a full row is 36 columns wide:
+
+```yaml
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    column_span: 3
+    cards:
+      - type: custom:bastide-clock-card
+        layout: bar
+        full_screen: true
+        screensaver: 5
+        screensaver_users:
+          - 0123456789abcdef0123456789abcdef
+        outdoor_entity: sensor.outdoor_temperature
+        season_entity: input_select.season
+        scale: 1.4
+        grid_options: { columns: 22, rows: auto }
+      - type: custom:bastide-nav-card
+        layout: buttons
+        items:
+          - label: All
+            icon: mdi:view-dashboard
+            path: /my-dashboard/home
+            color: teal
+        scale: 1.4
+        grid_options: { columns: 14, rows: auto }
+      - type: custom:bastide-presence-card
+        layout: bar
+        entity: input_select.presence
+        scale: 1.4
+        grid_options: { columns: full, rows: auto }
+      - type: custom:bastide-climate-card
+        layout: columns
+        summary: false
+        heat_pumps:
+          - climate.living_room
+          - climate.bedroom
+          - climate.office
+        scale: 1.4
+        grid_options: { columns: 22, rows: 6 }
+      - type: custom:bastide-camera-card
+        compact: true
+        entity: camera.front_door
+        scale: 1.4
+        grid_options: { columns: 14, rows: 4 }
+      - type: custom:bastide-agenda-card
+        compact: true
+        max_events: 4
+        entities:
+          - calendar.family
+        scale: 1.4
+        grid_options: { columns: 14, rows: 4 }
+      - type: custom:bastide-entities-card
+        layout: tiles
+        entities:
+          - light.living_room
+          - switch.heater
+          - media_player.tv
+        scale: 1.4
+        grid_options: { columns: 22, rows: 2 }
+```
+
+`layout: columns`, `layout: tiles` of the entities card and the `compact` cards fill the number of `rows` they are given.
+
+`full_screen` relies on the page structure of Home Assistant, checked with version 2026.12. If a later version changes it, the menu simply stays visible.
 
 ## Media card
 
