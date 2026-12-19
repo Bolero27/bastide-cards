@@ -13,6 +13,7 @@ All cards share one look, so they sit together naturally on a dashboard. Every c
 | [Camera](#camera-card) | `custom:bastide-camera-card` | A camera image refreshed every few seconds, with related devices below it. |
 | [Navigation](#navigation-card) | `custom:bastide-nav-card` | Tabs between dashboard views, at the bottom of the screen on phones. |
 | [Media](#media-card) | `custom:bastide-media-card` | What a speaker is playing, with artwork, progress, playback and volume, and a switch between speakers. |
+| [Weather](#weather-card) | `custom:bastide-weather-card` | The weather now, the next hours with the rain, the next days, and weather alerts. |
 | [Heating check](#heating-check-card) | `custom:bastide-heating-card` | Is the heating automation doing its job? Outdoor temperature against the thresholds, heat source, rooms against their targets, and a checked log. |
 | [Insulation](#insulation-card) | `custom:bastide-insulation-card` | How the home reacts to cold and heat, with the methods and their sources. |
 | [Layers](#layers-card) | `custom:bastide-layers-card` | Your smart home layer by layer, live: what each thing relies on, and what a failure would take down. |
@@ -80,6 +81,7 @@ presence_entity: input_select.presence
 | `gauge_min` | `-10` | Lowest temperature on the gauge. |
 | `gauge_max` | `25` | Highest temperature on the gauge. |
 | `layout` | `rows` | `rows`: one line per device. `tiles`: one tile per heat pump with its room temperature and − / + buttons for the target, and a strip per boiler. `columns`: one tall column per heat pump, with a large temperature and the target between − and +. |
+| `compact` | `false` | With `layout: columns`, shorter columns: "Target" moves between the buttons. |
 | `summary` | `true` | `false` keeps only the devices: no title, status line, gauge or presence. With `layout: tiles` or `columns`, the card becomes a plain row of thermostats. |
 | `central_mode_entity` | | A `select` holding the common mode of your thermostats, shown as a row of buttons. |
 | `central_modes` | | Limit the buttons to these options of `central_mode_entity`. |
@@ -233,9 +235,11 @@ screensaver_dim:
 | `screensaver_users` | everyone | IDs of the users who get the screensaver and `full_screen`, for example only the one of the wall display. An ID is shown on the user's page in the settings. |
 | `screensaver_dim` | | An entity and the states during which the clock is turned down, for example when nobody is home. See below. |
 | `screensaver_pause` | | An entity and the states during which the dashboard stays on screen, for example when nobody is home. |
-| `layout` | `time` | `bar`: the time in large type on the left, the day and date next to it, then the outdoor temperature and the season. |
+| `layout` | `time` | `bar`: the time in large type on the left, the day and date next to it, then the outdoor temperature and the season, or the weather. |
 | `outdoor_entity` | | Outdoor temperature sensor, for the bar. |
 | `season_entity` | | Season, for the bar (`input_select`, `select` or `sensor`). |
+| `weather_entity` | | A `weather` entity, for the bar: icon, temperature, condition and range of the day, in place of the outdoor temperature and the season. The temperature comes from `outdoor_entity` when it is set. |
+| `alert_entity` | | Weather alert, next to the weather. See the [weather card](#weather-card). |
 | `full_screen` | `false` | Hides the menu and the top bar of Home Assistant as long as the card is on the page. See [Wall displays](#wall-displays). |
 
 `screensaver_dim` takes these settings:
@@ -270,10 +274,9 @@ sections:
         screensaver: 5
         screensaver_users:
           - 0123456789abcdef0123456789abcdef
-        outdoor_entity: sensor.outdoor_temperature
-        season_entity: input_select.season
+        weather_entity: weather.home
         scale: 1.4
-        grid_options: { columns: 22, rows: auto }
+        grid_options: { columns: 24, rows: auto }
       - type: custom:bastide-nav-card
         layout: buttons
         items:
@@ -282,7 +285,7 @@ sections:
             path: /my-dashboard/home
             color: teal
         scale: 1.4
-        grid_options: { columns: 14, rows: auto }
+        grid_options: { columns: 12, rows: auto }
       - type: custom:bastide-presence-card
         layout: bar
         entity: input_select.presence
@@ -290,25 +293,37 @@ sections:
         grid_options: { columns: full, rows: auto }
       - type: custom:bastide-climate-card
         layout: columns
+        compact: true
         summary: false
         heat_pumps:
           - climate.living_room
           - climate.bedroom
           - climate.office
         scale: 1.4
-        grid_options: { columns: 22, rows: 6 }
+        grid_options: { columns: 22, rows: 4 }
       - type: custom:bastide-camera-card
         compact: true
         entity: camera.front_door
         scale: 1.4
         grid_options: { columns: 14, rows: 4 }
+      - type: custom:bastide-weather-card
+        compact: true
+        entity: weather.home
+        scale: 1.4
+        grid_options: { columns: 11, rows: 4 }
+      - type: custom:bastide-media-card
+        compact: true
+        entity: media_player.living_room_speaker
+        browse_path: /music-app
+        scale: 1.4
+        grid_options: { columns: 11, rows: 4 }
       - type: custom:bastide-agenda-card
         compact: true
-        max_events: 4
+        max_events: 3
         entities:
           - calendar.family
         scale: 1.4
-        grid_options: { columns: 14, rows: 4 }
+        grid_options: { columns: 14, rows: 2 }
       - type: custom:bastide-entities-card
         layout: tiles
         entities:
@@ -316,7 +331,7 @@ sections:
           - switch.heater
           - media_player.tv
         scale: 1.4
-        grid_options: { columns: 22, rows: 2 }
+        grid_options: { columns: 14, rows: 2 }
 ```
 
 `layout: columns`, `layout: tiles` of the entities card and the `compact` cards fill the number of `rows` they are given.
@@ -346,6 +361,61 @@ browse_path: /music-app
 | `title` | — | Card title. |
 | `color` | `violet` | Accent colour. |
 | `browse_path` | — | A path starting with `/` (for example the panel of your music app). Adds a "Choose music" button. |
+| `compact` | `false` | No title, and as tall as the place given in the dashboard. See below. |
+| `shortcuts` | — | Music to start in one tap, in the compact card. |
+
+Speakers can also be given as `{ entity, name, icon }`. List the main one again in `players` to give it a short name too.
+
+A speaker with a screen that shows a Home Assistant dashboard, sent by DashCast, counts as a speaker with nothing playing.
+
+### Compact card
+
+For a [wall display](#wall-displays). While music plays, the card shows the track, the buttons and the volume. Otherwise it shows the speakers, to choose where to listen, and the shortcuts. The list button switches from one to the other.
+
+```yaml
+type: custom:bastide-media-card
+compact: true
+entity: media_player.living_room_speaker
+players:
+  - entity: media_player.living_room_speaker
+    name: Living room
+    icon: mdi:speaker
+  - entity: media_player.kitchen_display
+    name: Kitchen
+    icon: mdi:tablet
+shortcuts:
+  - name: Radio
+    icon: mdi:radio
+    media_id: library://radio/1
+    media_type: radio
+  - name: Evening
+    icon: mdi:weather-night
+    media_id: library://playlist/12
+    media_type: playlist
+browse_path: /music-app
+```
+
+A shortcut sends its `media_id` and `media_type` (default `music`) to the chosen speaker with the `media_player.play_media` action: use the identifiers your music app expects. With a `path` starting with `/` instead, it opens a page. `browse_path` adds a last shortcut, "Choose". A card of four grid rows has room for four shortcuts in all.
+
+After five minutes without music, the card forgets the chosen speaker and goes back to the one that is playing, or to the main one.
+
+## Weather card
+
+The weather of any `weather` entity: the conditions now with the range of the day and the wind, five columns for the next hours, two hours apart, and the next five days. The rain under each hour is what falls until the next column; when the weather service only gives a chance of rain, the card shows that instead. Rows appear when the entity has hourly or daily forecasts, and stay up to date by themselves.
+
+```yaml
+type: custom:bastide-weather-card
+entity: weather.home
+alert_entity: sensor.weather_alert
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `entity` | | A `weather` entity. |
+| `alert_entity` | | Weather alert: a sensor whose state is `green`, `yellow`, `orange` or `red` (also in French), or a binary sensor. Shown only during an alert; tap it for the details. |
+| `title` | `Weather` | Card title. The default title is translated. |
+| `color` | `blue` | Accent colour. |
+| `compact` | `false` | Only the next hours and days, as tall as the place given in the dashboard. Goes well with `weather_entity` on the [clock card](#clock-card). |
 
 ## Heating check card
 
