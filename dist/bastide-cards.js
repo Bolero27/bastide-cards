@@ -10,7 +10,7 @@
  *   4. The cards themselves.
  */
 
-const BASTIDE_VERSION = '0.14.0';
+const BASTIDE_VERSION = '0.15.0';
 const BASTIDE_REPO = 'https://github.com/Bolero27/bastide-cards';
 
 /* ------------------------------------------------------------------------ */
@@ -55,6 +55,25 @@ const STRINGS = {
       lower: 'Lower the target',
       raise: 'Raise the target',
       central_mode: 'Thermostats mode',
+      rooms: 'Rooms',
+      preset: 'Setting',
+      hvac_mode: 'Mode',
+      fan_mode: 'Fan speed',
+      swing: 'Swing',
+      swing_vertical: 'Up and down',
+      swing_horizontal: 'Side to side',
+      last_day: 'Last 24 hours',
+      span: '{low} to {high}',
+      yesterday: 'Yesterday {time}',
+      modes: {
+        heat: 'Heat', cool: 'Cool', heat_cool: 'Heat / cool', auto: 'Auto', fan_only: 'Fan', dry: 'Dry', off: 'Off',
+      },
+      presets: {
+        comfort: 'Comfort', eco: 'Eco', boost: 'Boost', home: 'Home', sleep: 'Sleep', activity: 'Activity', away: 'Away', frost: 'Frost',
+      },
+      fans: {
+        auto: 'Auto', quiet: 'Quiet', low: 'Low', medium: 'Medium', high: 'High', on: 'On', off: 'Off',
+      },
     },
     agenda: {
       title: 'Calendar',
@@ -65,6 +84,10 @@ const STRINGS = {
       hide: 'Hide',
       hidden_one: '1 event hidden · Show again',
       hidden_other: '{count} events hidden · Show again',
+      today: 'Today',
+      whole_day: 'All day',
+      period: '{start} to {end}',
+      more: '+ {count} more',
     },
     heating: {
       title: 'Heating check',
@@ -203,6 +226,20 @@ const STRINGS = {
     camera: {
       offline: 'Camera unavailable',
       live: 'Live',
+      hidden: 'Hidden',
+      hidden_image: 'Image hidden',
+      hide: 'Hide the image',
+      move: 'Turn the camera',
+      up: 'Turn up',
+      down: 'Turn down',
+      left: 'Turn left',
+      right: 'Turn right',
+      night_vision: 'Night vision',
+      options: { auto: 'Auto', on: 'On', off: 'Off' },
+    },
+    expanded: {
+      open: 'See everything',
+      close: 'Close',
     },
     nav: {
       aria: 'Dashboard views',
@@ -231,6 +268,17 @@ const STRINGS = {
       choose: 'Choose',
       change: 'Change speaker or music',
       back: 'Back to what is playing',
+      title: 'Music',
+      pick: 'Choose some music',
+      up_next: 'Next: {title}',
+      live: 'Live',
+      seek: 'Move within the track',
+      shuffle: 'Shuffle',
+      repeat: 'Repeat',
+      browse_all: 'Browse everything',
+      turn_on: 'Turn on',
+      turn_off: 'Turn off',
+      muted: 'Mute',
     },
     weather: {
       title: 'Weather',
@@ -245,6 +293,14 @@ const STRINGS = {
       alert_orange: 'Orange alert',
       alert_red: 'Red alert',
       alert_on: 'Weather alert',
+      alert_named: '{name}: {level}',
+      range_today: '{low} to {high} today',
+      wind_speed: 'Wind',
+      gusts: 'Gusts',
+      humidity: 'Humidity',
+      pressure: 'Pressure',
+      rain_today: 'Rain today',
+      dry: 'Dry',
       conditions: {
         'clear-night': 'Clear', cloudy: 'Cloudy', exceptional: 'Exceptional', fog: 'Fog', hail: 'Hail',
         lightning: 'Thunderstorm', 'lightning-rainy': 'Stormy rain', partlycloudy: 'Partly cloudy', pouring: 'Heavy rain',
@@ -328,6 +384,7 @@ const STRINGS = {
         layout: 'Layout',
         layout_rows: 'List',
         layout_tiles: 'Large tiles',
+        expand: 'Media players open in large: power and volume',
       },
       agenda: {
         entities: 'Calendars',
@@ -337,6 +394,7 @@ const STRINGS = {
         max_events: 'Events shown',
         swipe_to_hide: 'Swipe an event aside to hide it',
         compact: 'One line per event, without the title',
+        expand: 'Tap to see three weeks in large',
       },
       camera: {
         entity: 'Camera',
@@ -344,6 +402,13 @@ const STRINGS = {
         name: 'Label on the image',
         entities: 'Devices below the image',
         compact: 'Only the image, without the title',
+        expand: 'Tap to see the image in large, with the settings below',
+        move_up: 'Turn up (button)',
+        move_down: 'Turn down (button)',
+        move_left: 'Turn left (button)',
+        move_right: 'Turn right (button)',
+        night_vision_entity: 'Night vision (select)',
+        privacy_entity: 'Privacy mode, which hides the image (switch)',
       },
       clock: {
         screensaver: 'Full-screen clock after (minutes)',
@@ -370,6 +435,7 @@ const STRINGS = {
         browse_path_help: 'A path starting with /, for example the panel of your music app. Adds a button at the bottom of the card.',
         compact: 'Compact, without the title',
         compact_help: 'When nothing is playing, shows the speakers and the shortcuts. Shortcuts are set in YAML, see the README.',
+        expand: 'Tap to see everything in large',
       },
       weather: {
         entity: 'Weather',
@@ -378,6 +444,7 @@ const STRINGS = {
         title: 'Title',
         color: 'Colour',
         compact: 'Only the next hours and days',
+        expand: 'Tap to see everything in large',
       },
       layers: {
         title: 'Title',
@@ -411,6 +478,7 @@ const STRINGS = {
         summary: 'Show the title, status and gauge',
         summary_help: 'Turn off to keep only the devices.',
         compact: 'Shorter columns',
+        expand: 'Tap to see everything in large',
         central_mode_entity: 'Thermostats mode selector (optional)',
       },
     },
@@ -450,6 +518,25 @@ const STRINGS = {
       lower: 'Baisser la consigne',
       raise: 'Monter la consigne',
       central_mode: 'Mode des thermostats',
+      rooms: 'Pièces',
+      preset: 'Réglage',
+      hvac_mode: 'Mode',
+      fan_mode: 'Ventilation',
+      swing: 'Balayage',
+      swing_vertical: 'De haut en bas',
+      swing_horizontal: 'De gauche à droite',
+      last_day: 'Dernières 24 heures',
+      span: 'de {low} à {high}',
+      yesterday: 'Hier {time}',
+      modes: {
+        heat: 'Chauffe', cool: 'Clim', heat_cool: 'Chaud / froid', auto: 'Auto', fan_only: 'Ventile', dry: 'Sèche', off: 'Arrêt',
+      },
+      presets: {
+        comfort: 'Confort', eco: 'Éco', boost: 'Boost', home: 'Maison', sleep: 'Sommeil', activity: 'Activité', away: 'Absent', frost: 'Hors-gel',
+      },
+      fans: {
+        auto: 'Auto', quiet: 'Silence', low: 'Faible', medium: 'Moyen', high: 'Fort', on: 'Marche', off: 'Arrêt',
+      },
     },
     agenda: {
       title: 'Agenda',
@@ -460,6 +547,10 @@ const STRINGS = {
       hide: 'Masquer',
       hidden_one: '1 événement masqué · Réafficher',
       hidden_other: '{count} événements masqués · Réafficher',
+      today: 'Aujourd’hui',
+      whole_day: 'Journée',
+      period: 'Du {start} au {end}',
+      more: '+ {count} autres',
     },
     heating: {
       title: 'Contrôle du chauffage',
@@ -598,6 +689,20 @@ const STRINGS = {
     camera: {
       offline: 'Caméra indisponible',
       live: 'Direct',
+      hidden: 'Cachée',
+      hidden_image: 'Image cachée',
+      hide: 'Cacher l’image',
+      move: 'Tourner la caméra',
+      up: 'Tourner vers le haut',
+      down: 'Tourner vers le bas',
+      left: 'Tourner à gauche',
+      right: 'Tourner à droite',
+      night_vision: 'Vision de nuit',
+      options: { auto: 'Auto', on: 'Oui', off: 'Non' },
+    },
+    expanded: {
+      open: 'Tout voir',
+      close: 'Fermer',
     },
     nav: {
       aria: 'Vues du dashboard',
@@ -626,6 +731,17 @@ const STRINGS = {
       choose: 'Choisir',
       change: 'Changer d’enceinte ou de musique',
       back: 'Revenir à la lecture',
+      title: 'Musique',
+      pick: 'Choisissez une musique',
+      up_next: 'Ensuite : {title}',
+      live: 'En direct',
+      seek: 'Avancer ou reculer dans le morceau',
+      shuffle: 'Lecture au hasard',
+      repeat: 'Répéter',
+      browse_all: 'Tout parcourir',
+      turn_on: 'Allumer',
+      turn_off: 'Éteindre',
+      muted: 'Muet',
     },
     weather: {
       title: 'Météo',
@@ -640,6 +756,14 @@ const STRINGS = {
       alert_orange: 'Vigilance orange',
       alert_red: 'Vigilance rouge',
       alert_on: 'Alerte météo',
+      alert_named: '{name} : {level}',
+      range_today: 'De {low} à {high} aujourd’hui',
+      wind_speed: 'Vent',
+      gusts: 'Rafales',
+      humidity: 'Humidité',
+      pressure: 'Pression',
+      rain_today: 'Pluie du jour',
+      dry: 'Sec',
       conditions: {
         'clear-night': 'Nuit claire', cloudy: 'Nuageux', exceptional: 'Exceptionnel', fog: 'Brouillard', hail: 'Grêle',
         lightning: 'Orage', 'lightning-rainy': 'Orage et pluie', partlycloudy: 'Éclaircies', pouring: 'Forte pluie',
@@ -723,6 +847,7 @@ const STRINGS = {
         layout: 'Disposition',
         layout_rows: 'Liste',
         layout_tiles: 'Grandes tuiles',
+        expand: 'Les lecteurs multimédias s’ouvrent en grand : marche et volume',
       },
       agenda: {
         entities: 'Calendriers',
@@ -732,6 +857,7 @@ const STRINGS = {
         max_events: 'Événements affichés',
         swipe_to_hide: 'Glisser un événement sur le côté pour le masquer',
         compact: 'Une ligne par événement, sans le titre',
+        expand: 'S’ouvre en grand d’un appui, sur trois semaines',
       },
       camera: {
         entity: 'Caméra',
@@ -739,6 +865,13 @@ const STRINGS = {
         name: 'Nom sur l’image',
         entities: 'Appareils sous l’image',
         compact: 'L’image seule, sans le titre',
+        expand: 'S’ouvre en grand d’un appui, avec les réglages ci-dessous',
+        move_up: 'Tourner vers le haut (bouton)',
+        move_down: 'Tourner vers le bas (bouton)',
+        move_left: 'Tourner à gauche (bouton)',
+        move_right: 'Tourner à droite (bouton)',
+        night_vision_entity: 'Vision de nuit (liste de choix)',
+        privacy_entity: 'Mode privé, qui cache l’image (interrupteur)',
       },
       clock: {
         screensaver: 'Heure en plein écran après (minutes)',
@@ -765,6 +898,7 @@ const STRINGS = {
         browse_path_help: 'Un chemin commençant par /, par exemple le panneau de votre appli de musique. Ajoute un bouton en bas de la carte.',
         compact: 'Compacte, sans le titre',
         compact_help: 'Quand rien ne joue, affiche les enceintes et les raccourcis. Les raccourcis se règlent en YAML, voir le README.',
+        expand: 'S’ouvre en grand d’un appui, avec tous les réglages',
       },
       weather: {
         entity: 'Météo',
@@ -773,6 +907,7 @@ const STRINGS = {
         title: 'Titre',
         color: 'Couleur',
         compact: 'Seulement les prochaines heures et les prochains jours',
+        expand: 'S’ouvre en grand d’un appui, avec tous les réglages',
       },
       layers: {
         title: 'Titre',
@@ -806,6 +941,7 @@ const STRINGS = {
         summary: 'Afficher le titre, l’état et la jauge',
         summary_help: 'Décochez pour ne garder que les appareils.',
         compact: 'Colonnes moins hautes',
+        expand: 'S’ouvre en grand d’un appui, avec tous les réglages',
         central_mode_entity: 'Sélecteur du mode des thermostats (facultatif)',
       },
     },
@@ -965,6 +1101,8 @@ function cardScale(config) {
 // Pointers and bounding boxes are measured on the screen, what a card draws is
 // in its own pixels: divide the first by this to get the second.
 const zoomOf = (el) => el.currentCSSZoom || 1;
+
+const HOUR_MS = 3600000;
 
 /* ------------------------------------------------------------------------ */
 /* 2. The Bastide style                                                     */
@@ -1463,6 +1601,18 @@ const BASE_STYLES = `
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%);
   }
+
+  /* A small corner marks what opens in large when tapped. */
+  .corner {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 13px;
+    height: 13px;
+    background: var(--accent);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+  ha-card.expands, .expands { position: relative; cursor: pointer; }
   ha-card:not(.fx) .fx-sweep { display: none; }
   @media (prefers-reduced-motion: reduce) {
     ha-card *, ha-card { animation: none !important; transition: none !important; }
@@ -1544,6 +1694,19 @@ const ui = {
     return `<div class="steps">${button(-step, '−', labels.down)}${button(step, '+', labels.up)}</div>`;
   },
 
+  // A named row of buttons, the chosen one lit. Each item has a `text` or an
+  // `icon`, a `label` when the text does not say enough, and its `action`.
+  options({ label, items }) {
+    const buttons = items.map(({ text = '', icon, label: spoken, active = false, action }) => `
+      <button type="button" class="seg${active ? ' active' : ''}" aria-pressed="${active ? 'true' : 'false'}"
+        ${spoken ? `aria-label="${escapeHtml(spoken)}"` : ''} ${action}><span>${icon ? `<ha-icon icon="${escapeHtml(icon)}"></ha-icon>` : ''}${escapeHtml(text)}</span></button>`).join('');
+    return `
+      <div class="options" role="group" aria-label="${escapeHtml(label)}">
+        <span class="options-label">${escapeHtml(label)}</span>
+        <div class="options-row">${buttons}</div>
+      </div>`;
+  },
+
   row({ entityId, icon, name, state, value, accent = 'neutral', active = false }) {
     return `
       <button type="button" class="row accent-${accent}${active ? ' active' : ''}" data-entity="${escapeHtml(entityId)}">
@@ -1570,8 +1733,327 @@ const ui = {
 };
 
 /* ------------------------------------------------------------------------ */
+/* 2b. Cards that open in large                                             */
+/* ------------------------------------------------------------------------ */
+
+// Size of the panel in the pixels of the card, before its `scale`: at least
+// this, up to a little more when the cards around it leave the room.
+const EXPANDED_SIZE = { large: { min: [880, 400], max: [960, 480] }, small: { min: [331, 194], max: [400, 230] } };
+const EXPANDED_IDLE_MS = 60000;
+const SCREEN_MARGIN = 8;
+
+const EXPANDED_STYLES = `
+  .expanded {
+    position: fixed;
+    inset: auto;
+    z-index: 8;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    outline: none;
+    border-radius: var(--ha-card-border-radius, 12px);
+    background: var(--primary-background-color);
+    color: var(--primary-text-color);
+    user-select: none;
+  }
+  .expanded.hud { border-radius: 0; }
+  .expanded.floating { box-shadow: 0 0 0 1px var(--divider-color), 0 12px 48px rgba(0, 0, 0, 0.45); }
+  .expanded button { touch-action: manipulation; }
+  ha-card.open {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  ha-card.open .fx-edge { width: 100%; }
+  ha-card.open .content {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 18px 20px 20px;
+    gap: 13px;
+  }
+  .open-head {
+    min-height: 43px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+  }
+  .open-head > .header, .open-head > .segmented { flex: 1; min-width: 0; }
+  .open-head > .segmented { padding-left: 6px; gap: 8px; }
+  .open-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    gap: 31px;
+  }
+  .open-note {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 17px;
+    color: var(--secondary-text-color);
+  }
+  ha-card.open .seg {
+    min-height: 43px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    color: var(--primary-text-color);
+    background: var(--bc-surface);
+    --mdc-icon-size: 19px;
+  }
+  ha-card.open .seg > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  ha-card.open .seg.active { background: var(--accent); color: var(--bc-on-accent); }
+  ha-card.open .open-close {
+    flex-shrink: 0;
+    margin-right: 8px;
+    padding: 0 16px;
+    background: none;
+    border-color: var(--primary-text-color);
+    --mdc-icon-size: 21px;
+  }
+  ha-card.open .open-head .segmented .seg { min-width: 100px; padding: 0 14px; }
+  ha-card.open .step { background: var(--bc-surface); }
+  .options {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .options-label {
+    font-size: 13px;
+    line-height: 16px;
+    color: var(--secondary-text-color);
+  }
+  .options-row {
+    display: flex;
+    gap: 7px;
+    padding: 0 5px;
+  }
+  .options-row .seg { flex: 1 1 auto; min-width: 36px; }
+  ha-card.open .volume { gap: 11px; padding: 0 6px; }
+  ha-card.open .volume .step { width: 54px; height: 43px; --mdc-icon-size: 23px; }
+  ha-card.open .volume .cell { height: 23px; }
+  ha-card.hud.open .header .title { font-size: 23px; line-height: 28px; padding: 5px 17px; }
+  ha-card.hud.open .seg { font-size: 15px; font-weight: 800; letter-spacing: 0.04em; }
+  ha-card.hud.open .open-head .seg { font-size: 18px; }
+  ha-card.hud.open .open-close { font-size: 17px; }
+
+  /* On a phone, or in a low window: one column that scrolls. */
+  .expanded.tight .open-body {
+    margin: 0 -8px;
+    padding: 0 8px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  .expanded.narrow .open-body { display: flex; flex-direction: column; gap: 20px; }
+  .expanded.narrow .open-body > * { flex-shrink: 0; }
+  .expanded.narrow ha-card.open .content { padding: 14px 14px 16px; }
+  .expanded.narrow .open-head { gap: 8px; align-items: flex-start; }
+  .expanded.narrow .open-head .header { flex-wrap: wrap; }
+  .expanded.narrow ha-card.open .open-close { margin-right: 4px; padding: 0 10px; }
+  .expanded.narrow .open-close .close-text { display: none; }
+  .expanded.narrow ha-card.open .open-head .segmented .seg { min-width: 0; }
+  .expanded.narrow .options-row { flex-wrap: wrap; }
+  /* On a tablet held upright, the two columns stay, closer together. */
+  .expanded.medium .open-body { gap: 18px; }
+  .expanded.medium .options-row { gap: 4px; padding: 0 4px; }
+  .expanded.medium ha-card.open .options-row .seg { min-width: fit-content; padding: 0 6px; }
+  .expanded.narrow .side-scroll { overflow-x: auto; overscroll-behavior: contain; }
+  .expanded.small ha-card.open .content { padding: 15px 15px 14px; }
+`;
+
+const cornerHtml = (card, accent) => `
+  <button type="button" class="corner accent-${accent}" aria-label="${escapeHtml(card.t('expanded.open'))}"></button>`;
+
+// With `expand: true`, a tap on a card opens it in large, over the cards around
+// it. There is one panel at a time on the page. It is drawn inside its card, so
+// it gets the theme of the view, and shown above everything else.
+const expanded = {
+  // Every card that can open on this page: together, they set the place.
+  cards: new Set(),
+  card: null,
+
+  open(card, { view = {}, small = false }, from) {
+    this.close();
+    const el = document.createElement('div');
+    el.setAttribute('popover', 'manual');
+    el.setAttribute('role', 'dialog');
+    el.tabIndex = -1;
+    el.innerHTML = `
+      <style>${EXPANDED_STYLES}${card.constructor.expandedStyles}</style>
+      <ha-card><span class="fx-edge"></span><div class="content"></div></ha-card>`;
+    Object.assign(this, { card, view, small, el, html: '', touched: Date.now() });
+    card.shadowRoot.appendChild(el);
+    // Older browsers without popovers still show the panel, as a fixed box.
+    el.showPopover?.();
+    this.place();
+    this.update();
+    if (this.card !== card) return;
+    el.focus({ preventScroll: true });
+    this._unfold(from);
+    this.onTouch = (ev) => {
+      if (ev.composedPath().includes(el)) this.touched = Date.now();
+      else this.close();
+    };
+    this.onKey = (ev) => {
+      this.touched = Date.now();
+      if (ev.key !== 'Escape') return;
+      ev.stopPropagation();
+      this.close(true);
+    };
+    this.onResize = () => this.place();
+    window.addEventListener('pointerdown', this.onTouch, { capture: true, passive: true });
+    window.addEventListener('wheel', this.onTouch, { capture: true, passive: true });
+    window.addEventListener('keydown', this.onKey, { capture: true });
+    window.addEventListener('resize', this.onResize);
+    // Left open, it folds back by itself.
+    this.timer = setInterval(() => {
+      if (Date.now() - this.touched >= EXPANDED_IDLE_MS) this.close();
+    }, 1000);
+  },
+
+  close(refocus = false) {
+    if (!this.card) return;
+    const { card, el } = this;
+    this.card = null;
+    this.el = null;
+    clearInterval(this.timer);
+    window.removeEventListener('pointerdown', this.onTouch, { capture: true });
+    window.removeEventListener('wheel', this.onTouch, { capture: true });
+    window.removeEventListener('keydown', this.onKey, { capture: true });
+    window.removeEventListener('resize', this.onResize);
+    el.remove();
+    if (refocus) card.shadowRoot.querySelector('.corner')?.focus({ preventScroll: true });
+  },
+
+  // Draws the panel again when what it shows has changed, and only then: a
+  // button replaced under a finger would miss the tap. What carries `data-keep`
+  // moves over to the new drawing, and lists stay where they were scrolled.
+  update() {
+    const { card, view, el } = this;
+    if (!card) return;
+    const content = card.expandedContent(view);
+    if (!content) {
+      this.close();
+      return;
+    }
+    const { title, head, body, accent = card.edgeAccent() } = content;
+    const frame = el.querySelector('ha-card');
+    el.className = ['expanded', card._hud ? 'hud' : '', ...this.fit].filter(Boolean).join(' ');
+    el.setAttribute('aria-label', title);
+    frame.className = ['open', card._hass.themes?.darkMode ? 'dark' : '', card._hud ? 'hud' : '', card._fx ? 'fx' : ''].filter(Boolean).join(' ');
+    frame.style.setProperty('--card-edge', `var(--bc-${edgeColour(accent)})`);
+    frame.style.setProperty('--bastide-scale', cardScale(card._config));
+    const close = `
+      <button type="button" class="seg open-close" data-local="close-expanded" aria-label="${escapeHtml(card.t('expanded.close'))}">
+        <span><ha-icon icon="mdi:close"></ha-icon>${this.small ? '' : `<span class="close-text">${escapeHtml(card.t('expanded.close'))}</span>`}</span></button>`;
+    const html = `<div class="open-head">${head}${close}</div>${body}`;
+    if (html !== this.html) {
+      this.html = html;
+      const place = frame.querySelector('.content');
+      const kept = new Map([...place.querySelectorAll('[data-keep]')].map((node) => [node.dataset.keep, node]));
+      const scrolls = [...place.querySelectorAll('.open-body, .side-scroll')].map((node) => [node.scrollLeft, node.scrollTop]);
+      const focused = [...place.querySelectorAll('button')].indexOf(card.shadowRoot.activeElement);
+      place.innerHTML = html;
+      for (const node of place.querySelectorAll('[data-keep]')) {
+        const old = kept.get(node.dataset.keep);
+        if (old) node.replaceWith(old);
+      }
+      place.querySelectorAll('.open-body, .side-scroll').forEach((node, i) => {
+        if (scrolls[i]) [node.scrollLeft, node.scrollTop] = scrolls[i];
+      });
+      if (focused >= 0) place.querySelectorAll('button')[focused]?.focus({ preventScroll: true });
+    }
+    card.expandedDrawn(el);
+  },
+
+  // Over the cards that can open, when they leave enough room: on a wall
+  // display, what is around them stays in sight. Otherwise around their middle.
+  place() {
+    const { card, small, el } = this;
+    const frame = card.shadowRoot.querySelector('ha-card');
+    const scale = Number(getComputedStyle(frame).zoom) || 1;
+    const screen = {
+      left: SCREEN_MARGIN, top: SCREEN_MARGIN, right: window.innerWidth - SCREEN_MARGIN, bottom: window.innerHeight - SCREEN_MARGIN,
+    };
+    const within = (box) => ({
+      left: Math.max(box.left, screen.left),
+      top: Math.max(box.top, screen.top),
+      right: Math.min(box.right, screen.right),
+      bottom: Math.min(box.bottom, screen.bottom),
+    });
+    const boxes = [...this.cards]
+      .filter((item) => item.isConnected)
+      .map((item) => item.getBoundingClientRect())
+      .filter((box) => box.width && box.height);
+    const area = within({
+      left: Math.min(...boxes.map((box) => box.left)),
+      top: Math.min(...boxes.map((box) => box.top)),
+      right: Math.max(...boxes.map((box) => box.right)),
+      bottom: Math.max(...boxes.map((box) => box.bottom)),
+    });
+    const base = small ? within(frame.getBoundingClientRect()) : area;
+    const { min, max } = EXPANDED_SIZE[small ? 'small' : 'large'];
+    const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
+    const narrow = screen.right - screen.left < min[0] * scale * 0.8;
+    const width = Math.min(clamp(base.right - base.left, min[0] * scale, max[0] * scale), screen.right - screen.left);
+    const height = Math.min(
+      narrow && !small ? Infinity : clamp(base.bottom - base.top, min[1] * scale, max[1] * scale),
+      screen.bottom - screen.top,
+    );
+    const fits = area.right - area.left >= width - 1 && area.bottom - area.top >= height - 1;
+    const bounds = fits ? area : screen;
+    const left = clamp((base.left + base.right - width) / 2, bounds.left, Math.max(bounds.left, bounds.right - width));
+    const top = clamp((base.top + base.bottom - height) / 2, bounds.top, Math.max(bounds.top, bounds.bottom - height));
+    const covers = fits && Math.abs(area.right - area.left - width) < 2 && Math.abs(area.bottom - area.top - height) < 2;
+    this.fit = [
+      small ? 'small' : '',
+      covers ? '' : 'floating',
+      narrow && !small ? 'narrow' : '',
+      !narrow && !small && width < min[0] * scale - 1 ? 'medium' : '',
+      narrow || height < min[1] * scale - 1 ? 'tight' : '',
+    ];
+    Object.assign(el.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+    el.className = ['expanded', card._hud ? 'hud' : '', ...this.fit].filter(Boolean).join(' ');
+  },
+
+  // It grows out of what was tapped.
+  _unfold(from) {
+    const { card, el } = this;
+    if (!card._fx || !from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const end = el.getBoundingClientRect();
+    const start = from.getBoundingClientRect();
+    const inset = (value, size) => `${Math.min(Math.max(value, 0), size).toFixed(1)}px`;
+    const clip = [
+      inset(start.top - end.top, end.height),
+      inset(end.right - start.right, end.width),
+      inset(end.bottom - start.bottom, end.height),
+      inset(start.left - end.left, end.width),
+    ].join(' ');
+    const margin = el.classList.contains('floating') ? '-60px' : '0px';
+    el.animate([{ clipPath: `inset(${clip})` }, { clipPath: `inset(${margin})` }], { duration: 260, easing: 'ease-out' });
+  },
+};
+
+/* ------------------------------------------------------------------------ */
 /* 3. BastideCard, the base class                                           */
 /* ------------------------------------------------------------------------ */
+
+// The palette colour behind an accent: cards also name a few after what they show.
+const edgeColour = (accent) => ({ hp: 'blue', boiler: 'orange', neutral: 'steel' }[accent] || accentName(accent));
 
 // Handles what every card needs: configuration, redrawing only when one of
 // its entities changes, light and dark themes, and opening an entity's
@@ -1579,6 +2061,11 @@ const ui = {
 // (watchedEntities) and what it shows (renderContent).
 class BastideCard extends HTMLElement {
   static get styles() {
+    return '';
+  }
+
+  // Added when the card opens in large.
+  static get expandedStyles() {
     return '';
   }
 
@@ -1591,24 +2078,40 @@ class BastideCard extends HTMLElement {
     this._renderKey = '';
     this.shadowRoot.addEventListener('click', (ev) => {
       const target = ev.target.closest('[data-local], [data-service], [data-entity]');
+      const { local, service, entity } = target?.dataset || {};
+      const inside = Boolean(ev.target.closest('.expanded'));
+      // A card that opens in large does so wherever it is tapped, except on the
+      // buttons that act by themselves.
+      if (!inside && !service && (!local || local === 'expand') && this._hass && this._config && !this.preview) {
+        const opening = this.expansion(entity, ev.target);
+        if (opening) {
+          expanded.open(opening.card || this, opening, ev.target.closest('.panel, .tile, .row, .now') || this.shadowRoot.querySelector('ha-card'));
+          return;
+        }
+      }
       if (!target) return;
-      // `data-local` actions stay inside the card (a period, a view to open).
-      if (target.dataset.local) {
-        this.onLocal(target.dataset.local, target);
+      if (local === 'close-expanded') {
+        expanded.close(true);
         return;
       }
-      if (target.dataset.service && this._hass) {
-        const [domain, service] = target.dataset.service.split('.');
+      // `data-local` actions stay inside the card (a period, a view to open).
+      if (local) {
+        this.onLocal(local, target, ev);
+        return;
+      }
+      if (service && this._hass) {
+        const [domain, name] = service.split('.');
         let data = {};
         try {
           data = JSON.parse(target.dataset.data || '{}');
         } catch (err) {
           data = {};
         }
-        this._hass.callService(domain, service, data);
+        this._hass.callService(domain, name, data);
         return;
       }
-      if (target.dataset.entity) fireMoreInfo(this, target.dataset.entity);
+      if (inside) expanded.close();
+      fireMoreInfo(this, entity);
     });
   }
 
@@ -1617,6 +2120,11 @@ class BastideCard extends HTMLElement {
     this._renderKey = '';
     this._render();
     this.syncData();
+  }
+
+  disconnectedCallback() {
+    expanded.cards.delete(this);
+    if (expanded.card === this) expanded.close();
   }
 
   setConfig(config) {
@@ -1690,6 +2198,26 @@ class BastideCard extends HTMLElement {
 
   onLocal() {}
 
+  // What a tap opens in large, with `expand: true`: `{ view }`, plus `small` for
+  // a small panel and `card` when another card shows it. Nothing when the tap
+  // keeps its usual meaning. `view` is what the panel remembers while open.
+  expansion() {
+    return null;
+  }
+
+  // True when the whole card opens, wherever it is tapped.
+  expandsWhole() {
+    return false;
+  }
+
+  // The panel: `{ title, head, body, accent }`, or nothing to close it.
+  expandedContent() {
+    return null;
+  }
+
+  // Called each time the panel has been brought up to date.
+  expandedDrawn() {}
+
   _render() {
     if (!this._config || !this._hass) return;
     const hass = this._hass;
@@ -1702,7 +2230,10 @@ class BastideCard extends HTMLElement {
     // The entrance animation only plays the first time the card is drawn.
     const enter = this._fx && !this._entered;
     if (this.isConnected) this._entered = true;
-    const extra = this.cardClasses().filter(Boolean);
+    if (this._config.expand && this.isConnected) expanded.cards.add(this);
+    else expanded.cards.delete(this);
+    const whole = this.expandsWhole();
+    const extra = [...this.cardClasses(), whole ? 'expands' : ''].filter(Boolean);
     const classes = [
       hass.themes?.darkMode ? 'dark' : '',
       this._hud ? 'hud' : '',
@@ -1710,8 +2241,8 @@ class BastideCard extends HTMLElement {
       enter ? 'enter' : '',
       ...extra,
     ].filter(Boolean).join(' ');
-    const content = this.renderContent();
-    const edge = { hp: 'blue', boiler: 'orange', neutral: 'steel' }[this.edgeAccent()] || accentName(this.edgeAccent());
+    const content = this.renderContent() + (whole ? cornerHtml(this, this.edgeAccent()) : '');
+    const edge = edgeColour(this.edgeAccent());
     const chrome = this._hud && !extra.includes('plain') ? '<span class="fx-edge"></span><span class="fx-sweep"></span>' : '';
     // A new ha-card is empty, so zero pixels tall, until Home Assistant has
     // drawn its frame. Measuring anything before that makes the page shorter
@@ -1722,8 +2253,10 @@ class BastideCard extends HTMLElement {
       frame.style.setProperty('--card-edge', `var(--bc-${edge})`);
       frame.style.setProperty('--bastide-scale', cardScale(this._config));
       frame.querySelector('.content').innerHTML = content;
+      if (expanded.card === this) expanded.update();
       return;
     }
+    if (expanded.card === this) expanded.close();
     this.shadowRoot.innerHTML = `
       <style>${BASE_STYLES}${this.constructor.styles}</style>
       <ha-card class="${classes}" style="--card-edge: var(--bc-${edge})">
@@ -2125,9 +2658,122 @@ const CLIMATE_STYLES = `
   ha-card.hud.compact .column-temp { font-size: 66px; }
 `;
 
+// The order of the buttons, whatever the order of the thermostat.
+const PRESET_ORDER = ['comfort', 'eco', 'boost', 'home', 'activity', 'sleep', 'away', 'frost'];
+const HVAC_MODES = [
+  ['heat', 'mdi:fire'], ['cool', 'mdi:snowflake'], ['heat_cool', 'mdi:sun-snowflake-variant'], ['auto', 'mdi:autorenew'],
+  ['fan_only', 'mdi:fan'], ['dry', 'mdi:water-percent'], ['off', 'mdi:power'],
+];
+const DAY_MS = 24 * HOUR_MS;
+
+const CLIMATE_EXPANDED_STYLES = `
+  .room { grid-template-columns: 264px minmax(0, 1fr); }
+  .room-now {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .room-temp {
+    font-size: 96px;
+    line-height: 107px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .room-temp span { font-size: 0.41em; color: var(--secondary-text-color); }
+  .room-mode {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 17px;
+    line-height: 28px;
+    font-weight: 600;
+    color: var(--accent);
+    --mdc-icon-size: 21px;
+  }
+  .room-target {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 17px;
+    color: var(--secondary-text-color);
+  }
+  .room-steps {
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  ha-card.open .room-steps .step {
+    width: 66px;
+    height: 80px;
+    font-size: 43px;
+    color: var(--primary-text-color);
+  }
+  .room-steps .column-value { font-size: 44px; line-height: 57px; }
+  .room-options {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .room-line { display: flex; gap: 18px; }
+  .room-line .options { flex: 1 1 auto; }
+  .room-line .options + .options { flex: 0 0 auto; }
+  .room-line .options + .options .seg { min-width: 46px; }
+  .day {
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+    line-height: 16px;
+    color: var(--secondary-text-color);
+  }
+  .day-line { display: flex; justify-content: space-between; }
+  .day svg { display: block; width: 100%; height: 56px; overflow: visible; }
+  .day .day-fill { fill: var(--accent); opacity: 0.16; }
+  .day .day-curve {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .day-hours { font-size: 12px; line-height: 14px; }
+  ha-card.hud .room-temp {
+    font-family: var(--ha-font-family-heading, inherit);
+    font-size: 126px;
+    font-style: italic;
+    font-weight: 800;
+  }
+  ha-card.hud .room-mode {
+    font-family: var(--ha-font-family-heading, inherit);
+    font-size: 20px;
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  ha-card.hud .room-steps .column-value { font-size: 48px; font-style: italic; font-weight: 800; }
+  .expanded.narrow .room-now { gap: 20px; }
+  .expanded.narrow .room-steps { justify-content: space-evenly; }
+  .expanded.narrow .room-line { flex-wrap: wrap; }
+  .expanded.medium .room { grid-template-columns: 236px minmax(0, 1fr); }
+  .expanded.medium .room-line { gap: 8px; }
+  .expanded.medium .room-steps { padding: 0 4px; }
+`;
+
 class BastideClimateCard extends BastideCard {
   static get styles() {
     return CLIMATE_STYLES;
+  }
+
+  static get expandedStyles() {
+    return CLIMATE_EXPANDED_STYLES;
   }
 
   static getConfigForm() {
@@ -2150,6 +2796,7 @@ class BastideClimateCard extends BastideCard {
         { name: 'presence_entity', selector: { entity: {} } },
         layoutField('climate', ['rows', 'tiles', 'columns']),
         { name: 'compact', selector: { boolean: {} } },
+        { name: 'expand', selector: { boolean: {} } },
         { name: 'summary', default: true, selector: { boolean: {} } },
         { name: 'central_mode_entity', selector: { entity: { filter: [{ domain: 'select' }, { domain: 'input_select' }] } } },
         {
@@ -2213,6 +2860,178 @@ class BastideClimateCard extends BastideCard {
     });
   }
 
+  // The thermostats that open in large; a boiler behind a switch has nothing more to show.
+  _rooms() {
+    return [...this._sources(this._config.heat_pumps, 'hp'), ...this._sources(this._config.boilers, 'boiler')]
+      .filter((source) => source.entityId.startsWith('climate.') && source.mode !== 'missing');
+  }
+
+  expansion(entityId, el) {
+    if (!this._config.expand) return null;
+    const room = entityId || el.closest('[data-room]')?.dataset.room;
+    return this._rooms().some((source) => source.entityId === room) ? { view: { room } } : null;
+  }
+
+  _corner(source) {
+    return this._config.expand && source.entityId.startsWith('climate.') && source.mode !== 'missing'
+      ? cornerHtml(this, 'current') : '';
+  }
+
+  onLocal(action) {
+    if (!action.startsWith('room:') || expanded.card !== this) return;
+    expanded.view.room = action.slice(5);
+    expanded.update();
+  }
+
+  expandedContent(view) {
+    const hass = this._hass;
+    const t = (key, vars) => this.t(`climate.${key}`, vars);
+    const rooms = this._rooms();
+    const s = rooms.find((source) => source.entityId === view.room);
+    if (!s) return null;
+    const stateObj = hass.states[s.entityId];
+    const a = stateObj.attributes || {};
+    const off = ['off', 'unavailable'].includes(s.mode);
+    const accent = off ? 'steel' : s.kind;
+    const head = rooms.length > 1
+      ? `<div class="segmented" role="group" aria-label="${escapeHtml(t('rooms'))}">${rooms.map((room) => `
+          <button type="button" class="seg accent-${accent}${room === s ? ' active' : ''}" aria-pressed="${room === s}"
+            data-local="room:${escapeHtml(room.entityId)}"><span>${escapeHtml(room.name)}</span></button>`).join('')}</div>`
+      : ui.header({ icon: 'mdi:thermostat', title: s.name, accent });
+
+    const moving = s.mode === 'heating' || s.mode === 'cooling';
+    const steps = s.target === null ? '' : `
+      <div class="room-target">
+        <span>${escapeHtml(t('target'))}</span>
+        <div class="room-steps">${ui.steps({
+    entityId: s.entityId, target: s.target, step: s.step, labels: { down: t('lower'), up: t('raise') }, value: `${formatNumber(hass, s.target)}°`,
+  })}</div>
+      </div>`;
+
+    // What the thermostat calls its own settings, in the language of Home
+    // Assistant, unless the card has a shorter word for it.
+    const word = (group, attribute, value) => {
+      const own = lookup(hass, `climate.${group}.${value}`);
+      if (own) return own;
+      let text = '';
+      try {
+        text = hass.formatEntityAttributeValue?.(stateObj, attribute, value) || '';
+      } catch (err) {
+        text = '';
+      }
+      text = text || String(value);
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    };
+    const set = (service, field, value) => ui.action(`climate.${service}`, { entity_id: s.entityId, [field]: value });
+    const list = (value) => (Array.isArray(value) ? value : []);
+    const row = (label, items) => (items.length ? ui.options({ label, items }) : '');
+
+    const rank = (preset) => (PRESET_ORDER.includes(preset) ? PRESET_ORDER.indexOf(preset) : PRESET_ORDER.length);
+    // Some thermostats give the temperature of each setting, with others for when nobody is home.
+    const away = a.presence_manager?.presence_state === 'off' ? '_away' : '';
+    const presets = list(a.preset_modes).filter((preset) => preset !== 'none').sort((x, y) => rank(x) - rank(y)).map((preset) => {
+      const temperatures = a.preset_temperatures || {};
+      const degrees = (s.cools ? [`_cool${away}`, '_cool'] : []).concat(away, '')
+        .map((kind) => toNumber(temperatures[`${preset}${kind}_temp`])).find((value) => value !== null);
+      return {
+        text: word('presets', 'preset_mode', preset) + (degrees ? ` ${formatNumber(hass, degrees)}°` : ''),
+        active: a.preset_mode === preset,
+        action: set('set_preset_mode', 'preset_mode', preset),
+      };
+    });
+    const known = HVAC_MODES.filter(([mode]) => list(a.hvac_modes).includes(mode));
+    const modes = known.map(([mode, icon]) => ({
+      text: word('modes', 'state', mode), icon, active: stateObj.state === mode, action: set('set_hvac_mode', 'hvac_mode', mode),
+    }));
+    const fans = list(a.fan_modes).map((mode) => {
+      const text = word('fans', 'fan_mode', mode);
+      return {
+        text, label: `${t('fan_mode')} ${text}`, active: a.fan_mode === mode, action: set('set_fan_mode', 'fan_mode', mode),
+      };
+    });
+    // Swinging or not: the thermostat may know several ways to, one is enough here.
+    const swings = [
+      ['swing_mode', 'swing_vertical', 'mdi:arrow-up-down-bold', 'set_swing_mode'],
+      ['swing_horizontal_mode', 'swing_horizontal', 'mdi:arrow-left-right-bold', 'set_swing_horizontal_mode'],
+    ].flatMap(([field, name, icon, service]) => {
+      const ways = list(a[`${field}s`]);
+      const way = ways.find((item) => item === 'on') || ways.find((item) => item !== 'off');
+      if (!ways.includes('off') || !way) return [];
+      const active = Boolean(a[field]) && a[field] !== 'off';
+      return [{ label: t(name), icon, active, action: set(service, field, active ? 'off' : way) }];
+    });
+    this._syncDay(s.entityId);
+    const body = `
+      <div class="open-body room accent-${accent}">
+        <div class="room-now">
+          <div>
+            <div class="room-temp">${s.current === null ? '–' : escapeHtml(formatNumber(hass, s.current, 1))}<span>°</span></div>
+            <span class="room-mode"><ha-icon class="${moving ? 'fx-spin' : ''}" icon="${s.mode === 'cooling' ? 'mdi:snowflake' : s.kind === 'boiler' ? 'mdi:fire' : 'mdi:fan'}"></ha-icon>${escapeHtml(t(s.mode))}</span>
+          </div>
+          ${steps}
+        </div>
+        <div class="room-options">
+          ${row(t('preset'), presets)}
+          ${row(t('hvac_mode'), modes)}
+          ${fans.length || swings.length ? `<div class="room-line">${row(t('fan_mode'), fans)}${row(t('swing'), swings)}</div>` : ''}
+          ${this._dayHtml(s)}
+        </div>
+      </div>`;
+    return { title: s.name, head, body, accent };
+  }
+
+  // The last 24 hours of a room, read again after five minutes.
+  async _syncDay(entityId) {
+    this._days = this._days || {};
+    if (Date.now() - (this._days[entityId]?.at || 0) < 5 * 60000) return;
+    this._days[entityId] = { ...this._days[entityId], at: Date.now() };
+    try {
+      const end = new Date();
+      const history = await fetchHistory(this._hass, [entityId], new Date(end - DAY_MS), end, true);
+      const points = [];
+      for (const point of history[entityId]) {
+        const value = toNumber(point.a?.current_temperature);
+        if (value !== null && points[points.length - 1]?.value !== value) points.push({ t: point.t, value });
+      }
+      const values = points.map((point) => point.value);
+      Object.assign(this._days[entityId], {
+        points: evenSteps(points, end - DAY_MS, end.getTime()), low: Math.min(...values), high: Math.max(...values),
+      });
+    } catch (err) {
+      // No history for this thermostat: the panel does without the curve.
+    }
+    if (expanded.card === this) expanded.update();
+  }
+
+  // Drawn in a 1000 x 60 box stretched to the width of the panel.
+  _dayHtml(source) {
+    const { points, low, high } = this._days?.[source.entityId] || {};
+    if (!points) return '<div class="day"></div>';
+    if (!points.length) return '';
+    const hass = this._hass;
+    const t = (key, vars) => this.t(`climate.${key}`, vars);
+    // Moves on with each reading of the history only.
+    const end = this._days[source.entityId].at;
+    const start = end - DAY_MS;
+    const span = Math.max(high - low, 0.5);
+    const x = (time) => (((Math.max(time, start) - start) / DAY_MS) * 1000).toFixed(1);
+    const y = (value) => (4 + ((high - value) / span) * 48).toFixed(1);
+    const line = [...points, { t: end, value: points[points.length - 1].value }].map((point) => `${x(point.t)} ${y(point.value)}`).join(' L');
+    const from = x(points[0].t);
+    const hour = (time) => formatHome(hass, new Date(time), { hour: 'numeric' });
+    const hours = [0, 6, 12, 18, 24].map((shift) => hour(start + shift * HOUR_MS));
+    hours[0] = t('yesterday', { time: hours[0] });
+    const degrees = (value) => `${formatNumber(hass, value, 1)}°`;
+    const range = t('span', { low: degrees(low), high: degrees(high) });
+    return `
+      <div class="day" role="img" aria-label="${escapeHtml(`${t('last_day')}, ${range}`)}">
+        <span class="day-line"><span>${escapeHtml(t('last_day'))}</span><span>${escapeHtml(range)}</span></span>
+        <svg viewBox="0 0 1000 60" preserveAspectRatio="none">
+          <path class="day-fill" d="M${from} 60 L${line} L1000 60 Z"></path><path class="day-curve" d="M${line}"></path></svg>
+        <span class="day-line day-hours">${hours.map((text) => `<span>${escapeHtml(text)}</span>`).join('')}</span>
+      </div>`;
+  }
+
   // The selector of the thermostats' common mode, as a row of buttons.
   _centralModeHtml() {
     const hass = this._hass;
@@ -2247,7 +3066,7 @@ class BastideClimateCard extends BastideCard {
       ? ui.steps({ entityId: s.entityId, target: s.target, step: s.step, labels: { down: t('lower'), up: t('raise') } })
       : '';
     return `
-      <div class="tile accent-${s.kind}${active ? ' active' : ''}">
+      <div class="tile accent-${s.kind}${active ? ' active' : ''}${this._corner(s) ? ' expands' : ''}" data-room="${escapeHtml(s.entityId)}">
         <div class="tile-top">
           <button type="button" class="tile-name" data-entity="${escapeHtml(s.entityId)}">${escapeHtml(s.name)}</button>
           <span class="tile-mode"><ha-icon class="${moving ? 'fx-spin' : ''}" icon="${icon}"></ha-icon>${escapeHtml(t(s.mode))}</span>
@@ -2257,6 +3076,7 @@ class BastideClimateCard extends BastideCard {
           <span class="tile-target">${target ? `${escapeHtml(t('target'))} <strong>${escapeHtml(target)}</strong>` : ''}</span>
           ${steps}
         </div>
+        ${this._corner(s)}
       </div>`;
   }
 
@@ -2278,13 +3098,14 @@ class BastideClimateCard extends BastideCard {
       })
       : '';
     return `
-      <div class="panel accent-${s.kind}${active ? ' active' : ''}">
+      <div class="panel accent-${s.kind}${active ? ' active' : ''}${this._corner(s) ? ' expands' : ''}" data-room="${escapeHtml(s.entityId)}">
         <div class="column-top">
           <button type="button" class="tile-name" data-entity="${escapeHtml(s.entityId)}">${escapeHtml(s.name)}</button>
           <span class="tile-mode"><ha-icon class="${moving ? 'fx-spin' : ''}" icon="${icon}"></ha-icon>${escapeHtml(t(s.mode))}</span>
         </div>
         <button type="button" class="column-temp" data-entity="${escapeHtml(s.entityId)}">${s.current === null ? '—' : escapeHtml(formatNumber(hass, s.current, 1))}<span class="tile-unit">°</span></button>
         <div class="column-target">${steps ? `${compact ? '' : `<span>${escapeHtml(t('target'))}</span>`}<div class="column-steps">${steps}</div>` : ''}</div>
+        ${this._corner(s)}
       </div>`;
   }
 
@@ -2762,6 +3583,83 @@ class BastidePresenceCard extends BastideCard {
 }
 
 /* ------------------------------------------------------------------------ */
+/* Media players, shared by the media and entities cards                    */
+/* ------------------------------------------------------------------------ */
+
+// media_player supported_features bits.
+const MEDIA_FEATURES = {
+  PAUSE: 1, SEEK: 2, VOLUME_SET: 4, VOLUME_MUTE: 8, PREVIOUS: 16, NEXT: 32, TURN_ON: 128, TURN_OFF: 256, PLAY: 16384, SHUFFLE: 32768, REPEAT: 262144,
+};
+const VOLUME_CELLS = 10;
+
+const VOLUME_STYLES = `
+  .volume {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .volume .step {
+    width: 36px;
+    height: 32px;
+    --mdc-icon-size: 18px;
+  }
+  .cells {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(${VOLUME_CELLS}, 1fr);
+    gap: 3px;
+  }
+  .cell {
+    height: 14px;
+    border-radius: 2px;
+    background: var(--bc-surface);
+  }
+  .cell.on { background: var(--accent); }
+  .cells.muted .cell.on { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+  ha-card.hud .volume .cell {
+    border-radius: 0;
+    transform: skewX(-12deg);
+  }
+`;
+
+// Minus, ten steps, plus, with a mute button in front unless `compact`.
+function volumeHtml(card, entityId, stateObj, compact = false) {
+  const a = stateObj.attributes || {};
+  const features = toNumber(a.supported_features) || 0;
+  const level = toNumber(a.volume_level);
+  if (!(features & MEDIA_FEATURES.VOLUME_SET) || level === null) return '';
+  const muted = Boolean(a.is_volume_muted);
+  const set = (value) => ui.action('media_player.volume_set', {
+    entity_id: entityId,
+    volume_level: Number(Math.min(1, Math.max(0, value)).toFixed(2)),
+  });
+  const lit = Math.round(level * VOLUME_CELLS);
+  const cells = Array.from({ length: VOLUME_CELLS }, (_, i) => `
+    <button type="button" class="cell${i < lit ? ' on' : ''}" aria-label="${escapeHtml(card.t('media.volume_to', { value: (i + 1) * 10 }))}"
+      ${set((i + 1) / VOLUME_CELLS)}></button>`).join('');
+  if (compact) {
+    return `
+      <div class="volume">
+        <button type="button" class="step" aria-label="${escapeHtml(card.t('media.volume_down'))}" ${set(level - 0.05)}><ha-icon icon="mdi:volume-minus"></ha-icon></button>
+        <div class="cells${muted ? ' muted' : ''}">${cells}</div>
+        <button type="button" class="step" aria-label="${escapeHtml(card.t('media.volume_up'))}" ${set(level + 0.05)}><ha-icon icon="mdi:volume-plus"></ha-icon></button>
+      </div>`;
+  }
+  const mute = features & MEDIA_FEATURES.VOLUME_MUTE
+    ? `<button type="button" class="step" aria-label="${escapeHtml(card.t(muted ? 'media.unmute' : 'media.mute'))}"
+        ${ui.action('media_player.volume_mute', { entity_id: entityId, is_volume_muted: !muted })}>
+        <ha-icon icon="${muted ? 'mdi:volume-off' : 'mdi:volume-high'}"></ha-icon></button>`
+    : '<span class="icon"><ha-icon icon="mdi:volume-high"></ha-icon></span>';
+  return `
+    <div class="volume">
+      ${mute}
+      <button type="button" class="step" aria-label="${escapeHtml(card.t('media.volume_down'))}" ${set(level - 0.05)}><ha-icon icon="mdi:minus"></ha-icon></button>
+      <div class="cells${muted ? ' muted' : ''}">${cells}</div>
+      <button type="button" class="step" aria-label="${escapeHtml(card.t('media.volume_up'))}" ${set(level + 0.05)}><ha-icon icon="mdi:plus"></ha-icon></button>
+    </div>`;
+}
+
+/* ------------------------------------------------------------------------ */
 /* 4c. Entities card                                                        */
 /* ------------------------------------------------------------------------ */
 
@@ -2831,9 +3729,61 @@ const ENTITIES_STYLES = `
   }
 `;
 
+const ENTITIES_EXPANDED_STYLES = `${VOLUME_STYLES}
+  .device { display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px; }
+  .device-power { display: flex; gap: 9px; padding: 0 6px; }
+  ha-card.open .device-power .seg { flex: 1 1 auto; min-height: 48px; font-size: 17px; --mdc-icon-size: 21px; }
+  ha-card.open .device .volume .step { height: 46px; }
+  .device-state { font-size: 17px; font-weight: 600; white-space: nowrap; color: var(--accent); }
+  ha-card.hud .device-state { font-family: var(--ha-font-family-heading, inherit); font-size: 18px; font-weight: 700; text-transform: uppercase; }
+  .expanded.small .open-head .header { gap: 16px; }
+`;
+
 class BastideEntitiesCard extends BastideCard {
   static get styles() {
     return ENTITIES_STYLES;
+  }
+
+  static get expandedStyles() {
+    return ENTITIES_EXPANDED_STYLES;
+  }
+
+  // Media players have more to set than their details show at a glance.
+  _opens(item) {
+    return Boolean(this._config.expand) && item.entity.startsWith('media_player.') && isUsable(this._hass.states[item.entity]);
+  }
+
+  expansion(entityId) {
+    const item = this._items().find((entry) => entry.entity === entityId);
+    return item && this._opens(item) ? { view: { entity: entityId }, small: true } : null;
+  }
+
+  expandedContent(view) {
+    const item = this._items().find((entry) => entry.entity === view.entity);
+    if (!item || !this._opens(item)) return null;
+    const accent = accentName(this._config.color);
+    const { stateObj, name, icon } = describeEntity(this._hass, item);
+    const a = stateObj.attributes || {};
+    const features = toNumber(a.supported_features) || 0;
+    const on = !['off', 'standby'].includes(stateObj.state);
+    const data = { entity_id: item.entity };
+    const button = (active, action, mdi, text) => `
+      <button type="button" class="seg${active ? ' active' : ''}" aria-pressed="${active}" ${action}><span><ha-icon icon="${mdi}"></ha-icon>${escapeHtml(text)}</span></button>`;
+    const muted = Boolean(a.is_volume_muted);
+    const power = [
+      features & (on ? MEDIA_FEATURES.TURN_OFF : MEDIA_FEATURES.TURN_ON)
+        ? button(on, ui.action(`media_player.turn_${on ? 'off' : 'on'}`, data), 'mdi:power', this.t(`media.turn_${on ? 'off' : 'on'}`)) : '',
+      on && features & MEDIA_FEATURES.VOLUME_MUTE
+        ? button(muted, ui.action('media_player.volume_mute', { ...data, is_volume_muted: !muted }), 'mdi:volume-off', this.t('media.muted')) : '',
+    ].join('');
+    const volume = on ? volumeHtml(this, item.entity, stateObj, true) : '';
+    const state = `<span class="device-state accent-${on ? accent : 'neutral'}">${escapeHtml(formatState(this._hass, stateObj))}</span>`;
+    return {
+      title: name,
+      accent,
+      head: ui.header({ icon, title: name, accent, extra: state }),
+      body: `<div class="open-body device accent-${accent}">${power ? `<div class="device-power">${power}</div>` : ''}${volume}</div>`,
+    };
   }
 
   static getConfigForm() {
@@ -2852,6 +3802,7 @@ class BastideEntitiesCard extends BastideCard {
         },
         { name: 'entities', selector: { entity: { multiple: true } } },
         layoutField('entities', ['rows', 'tiles']),
+        { name: 'expand', selector: { boolean: {} } },
       ],
       computeLabel: (schema) => (schema.name ? lookup(null, `editor.entities.${schema.name}`) : undefined),
     };
@@ -2886,12 +3837,13 @@ class BastideEntitiesCard extends BastideCard {
         ? `aria-pressed="${stateObj.state === 'on' ? 'true' : 'false'}" ${ui.action('homeassistant.toggle', { entity_id: item.entity })}`
         : `data-entity="${escapeHtml(item.entity)}"`;
       return `
-        <button type="button" class="panel command accent-${accent}${active ? ' active' : ''}" ${action}>
+        <button type="button" class="panel command accent-${accent}${active ? ' active' : ''}${this._opens(item) ? ' expands' : ''}" ${action}>
           <span class="command-top"><ha-icon icon="${escapeHtml(icon)}"></ha-icon><span class="command-state">${escapeHtml(state)}</span></span>
           <span class="command-text">
             <span class="name">${escapeHtml(name)}</span>
             ${item.secondary ? `<span class="state">${escapeHtml(item.secondary)}</span>` : ''}
           </span>
+          ${this._opens(item) ? '<span class="corner" aria-hidden="true"></span>' : ''}
         </button>`;
     }).join('');
     return `<div class="tiles-root"><div class="panels">${tiles}</div></div>`;
@@ -3078,9 +4030,82 @@ const AGENDA_STYLES = `
   ha-card.hud.compact .event-text .name { font-size: 17px; }
 `;
 
+const CALENDAR_WEEKS = 3;
+const WEEK_DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+// Day the week starts on, as set in the Home Assistant profile: 0 is Sunday.
+function firstWeekday(hass) {
+  const chosen = WEEK_DAYS.indexOf(hass.locale?.first_weekday);
+  if (chosen >= 0) return chosen;
+  try {
+    const locale = new Intl.Locale(hass.locale?.language || hass.language || 'en');
+    return (locale.getWeekInfo?.() || locale.weekInfo).firstDay % 7;
+  } catch (err) {
+    return 1;
+  }
+}
+
+const AGENDA_EXPANDED_STYLES = `
+  .calendar { --line: 2px solid var(--divider-color); }
+  .calendar .side-scroll { min-height: 0; }
+  .weeks {
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: auto repeat(${CALENDAR_WEEKS}, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .weekday { padding-left: 7px; font-size: 14px; line-height: 17px; font-weight: 600; color: var(--accent); }
+  .weekday::first-letter { text-transform: uppercase; }
+  .date {
+    min-width: 0;
+    min-height: 88px;
+    box-sizing: border-box;
+    padding: 4px 6px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2px;
+    border: var(--line);
+    border-radius: 8px;
+    background: var(--bc-surface);
+  }
+  .date.past { background: none; color: var(--secondary-text-color); }
+  .date.today { border-color: var(--accent); }
+  .date-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+  .date-num { font-size: 18px; line-height: 24px; font-weight: 600; }
+  .date-today { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--accent); }
+  .date-event {
+    min-width: 0;
+    padding: 3px 7px 4px;
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    line-height: 16px;
+    background: color-mix(in srgb, var(--accent) var(--bc-tint), transparent);
+  }
+  .date-event span, .date-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .date-name { font-size: 15px; line-height: 18px; font-weight: 600; }
+  .date-lines { min-width: 0; display: flex; flex-direction: column; font-size: 12px; line-height: 16px; }
+  .date-line { padding: 0 4px; margin-top: 1px; background: color-mix(in srgb, var(--accent) var(--bc-tint), transparent); }
+  .date-more { color: var(--secondary-text-color); padding: 0 4px; }
+  ha-card.hud .date { border-radius: 0; }
+  ha-card.hud :is(.weekday, .date-num, .date-today, .date-name) { font-family: var(--ha-font-family-heading, inherit); }
+  ha-card.hud .weekday { font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  ha-card.hud .date-num { font-size: 21px; font-style: italic; font-weight: 800; }
+  ha-card.hud .date-today { font-size: 13px; font-weight: 700; text-transform: uppercase; }
+  ha-card.hud .date-name { font-size: 16px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .open-head .header { gap: 20px; }
+  .expanded.narrow .weeks { min-width: 720px; }
+`;
+
 class BastideAgendaCard extends BastideCard {
   static get styles() {
     return AGENDA_STYLES;
+  }
+
+  static get expandedStyles() {
+    return AGENDA_EXPANDED_STYLES;
   }
 
   static getConfigForm() {
@@ -3107,6 +4132,7 @@ class BastideAgendaCard extends BastideCard {
         },
         { name: 'swipe_to_hide', selector: { boolean: {} } },
         { name: 'compact', selector: { boolean: {} } },
+        { name: 'expand', selector: { boolean: {} } },
       ],
       computeLabel: (schema) => (schema.name ? lookup(null, `editor.agenda.${schema.name}`) : undefined),
     };
@@ -3157,26 +4183,130 @@ class BastideAgendaCard extends BastideCard {
     this._fetch(calendars);
   }
 
+  // Events of the calendars between two dates, oldest first.
+  async _read(calendars, start, end) {
+    const range = `start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
+    const lists = await Promise.all(calendars.map((id) => this._hass.callApi('GET', `calendars/${id}?${range}`)));
+    return lists.flatMap((list, index) => list.map((event) => {
+      const startText = event.start?.dateTime || event.start?.date || '';
+      return {
+        // Identifies one occurrence across fetches, for hiding it.
+        key: `${calendars[index]}|${event.uid || event.summary || ''}|${event.recurrence_id || startText}`,
+        title: event.summary || '',
+        allDay: Boolean(event.start?.date && !event.start?.dateTime),
+        start: new Date(event.start?.dateTime || `${event.start?.date}T00:00:00`),
+        end: new Date(event.end?.dateTime || `${event.end?.date}T00:00:00`),
+        location: event.location || '',
+      };
+    })).sort((a, b) => a.start - b.start);
+  }
+
+  expansion() {
+    // The end of a swipe is not a tap.
+    if (Date.now() - (this._swipedAt || 0) < 400) return null;
+    return this._config.expand && entityList(this._config.entities).length ? { view: {} } : null;
+  }
+
+  expandsWhole() {
+    return Boolean(this._config.expand && entityList(this._config.entities).length);
+  }
+
+  // Three whole weeks, this one first, read again after ten minutes.
+  async _syncWeeks(start, end) {
+    const calendars = entityList(this._config.entities);
+    const key = `${+start}|${calendars.join()}|${calendars.map((id) => this._hass.states[id]?.last_changed).join()}`;
+    if (key === this._weeksKey && Date.now() - this._weeksAt < 10 * 60000) return;
+    this._weeksKey = key;
+    this._weeksAt = Date.now();
+    try {
+      const events = await this._read(calendars, start, end);
+      if (key !== this._weeksKey) return;
+      this._weeks = events;
+    } catch (err) {
+      this._weeksAt = 0;
+      this._weeks = null;
+      return;
+    }
+    if (expanded.card === this) expanded.update();
+  }
+
+  expandedContent() {
+    const hass = this._hass;
+    const t = (key, vars) => this.t(`agenda.${key}`, vars);
+    const accent = this.edgeAccent();
+    const name = this._config.title || t('title');
+    const locale = hass.locale?.language || hass.language || 'en';
+    const write = (options) => new Intl.DateTimeFormat(locale, options);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const day = (shift) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + shift);
+    const before = (today.getDay() - firstWeekday(hass) + 7) % 7;
+    const days = Array.from({ length: CALENDAR_WEEKS * 7 }, (_, i) => day(i - before));
+    const end = day(CALENDAR_WEEKS * 7 - before);
+    this._syncWeeks(days[0], end);
+
+    const hidden = this._config.swipe_to_hide ? agendaHidden() : {};
+    const events = (this._weeks || []).filter((event) => !hidden[event.key]);
+    const time = write({ hour: '2-digit', minute: '2-digit' });
+    // A 12-hour clock leaves no room for the end of the event.
+    const short = time.resolvedOptions().hour12;
+    const weekday = write({ weekday: 'long' });
+    const cells = days.map((date, i) => {
+      const next = days[i + 1] || end;
+      const list = events.filter((event) => event.start < next && (event.end > date || (event.start >= date && event.start <= event.end)));
+      // Over several days: the hour it starts on the first, the hour it ends on the last.
+      const when = (event) => {
+        const [starts, ends] = [event.start >= date, event.end <= next];
+        if (event.allDay || (!starts && !ends)) return t('whole_day');
+        if (!ends) return `${time.format(event.start)} →`;
+        if (!starts) return `→ ${time.format(event.end)}`;
+        return `${time.format(event.start)}${short ? '' : ` – ${time.format(event.end)}`}`;
+      };
+      let inner = '';
+      if (list.length === 1) {
+        inner = `<div class="date-event"><span class="date-name">${escapeHtml(list[0].title)}</span><span>${escapeHtml(when(list[0]))}</span></div>`;
+      } else if (list.length) {
+        const shown = list.length > 3 ? 2 : list.length;
+        const line = (event) => `<span class="date-line">${event.allDay || event.start < date ? '' : `${escapeHtml(time.format(event.start))} `}${escapeHtml(event.title)}</span>`;
+        inner = `<div class="date-lines">${list.slice(0, shown).map(line).join('')}${list.length > shown
+          ? `<span class="date-more">${escapeHtml(t('more', { count: list.length - shown }))}</span>` : ''}</div>`;
+      }
+      const isToday = +date === +today;
+      return `
+        <div class="date${date < today ? ' past' : ''}${isToday ? ' today' : ''}">
+          <span class="date-top"><span class="date-num">${date.getDate()}</span>${isToday ? `<span class="date-today">${escapeHtml(t('today'))}</span>` : ''}</span>
+          ${inner}
+        </div>`;
+    }).join('');
+    const names = days.slice(0, 7).map((date) => `<span class="weekday">${escapeHtml(weekday.format(date))}</span>`).join('');
+    const span = write({ day: 'numeric', month: 'long' });
+    const period = t('period', { start: span.format(days[0]), end: span.format(days[days.length - 1]) });
+    return {
+      title: name,
+      accent,
+      head: ui.header({ icon: 'mdi:calendar', title: name, accent, extra: `<span class="open-note">${escapeHtml(period)}</span>` }),
+      body: `<div class="open-body calendar accent-${accent}"><div class="side-scroll"><div class="weeks">${names}${cells}</div></div></div>`,
+    };
+  }
+
+  // On a phone, the three weeks are wider than the panel: start on today.
+  expandedDrawn(el) {
+    const { view } = expanded;
+    const today = el.querySelector('.date.today');
+    if (view.placed || !today) return;
+    view.placed = true;
+    const weeks = today.closest('.side-scroll');
+    const zoom = zoomOf(weeks);
+    weeks.scrollLeft = (today.getBoundingClientRect().left - weeks.getBoundingClientRect().left) / zoom - weeks.clientWidth / 2 + today.offsetWidth / 2;
+  }
+
   async _fetch(calendars) {
     this._fetching = true;
     const days = toNumber(this._config.days) || 7;
     const start = new Date();
     const end = new Date(start.getTime() + days * 24 * 3600 * 1000);
-    const range = `start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
     try {
-      const lists = await Promise.all(calendars.map((id) => this._hass.callApi('GET', `calendars/${id}?${range}`)));
-      this._events = lists.flatMap((list, index) => list.map((event) => {
-        const startText = event.start?.dateTime || event.start?.date || '';
-        return {
-          // Identifies one occurrence across fetches, for hiding it.
-          key: `${calendars[index]}|${event.uid || event.summary || ''}|${event.recurrence_id || startText}`,
-          title: event.summary || '',
-          allDay: Boolean(event.start?.date && !event.start?.dateTime),
-          start: new Date(event.start?.dateTime || `${event.start?.date}T00:00:00`),
-          end: new Date(event.end?.dateTime || `${event.end?.date}T00:00:00`),
-          location: event.location || '',
-        };
-      })).sort((a, b) => a.start - b.start);
+      this._events = await this._read(calendars, start, end);
       this._error = false;
     } catch (err) {
       this._error = true;
@@ -3308,6 +4438,7 @@ class BastideAgendaCard extends BastideCard {
       const { wrap, row, under, dx, active } = drag;
       drag = null;
       if (!active) return;
+      this._swipedAt = Date.now();
       if (ev.type === 'pointercancel' || Math.abs(dx) <= wrap.offsetWidth / 3) {
         reset(wrap, row, under);
         return;
@@ -3379,6 +4510,25 @@ function historyPoints(list) {
       a: item.a ?? item.attributes ?? null,
     };
   }).sort((x, y) => x.t - y.t);
+}
+
+// A day of readings as averages over 20 minutes: a sensor that wavers by a
+// tenth of a degree then draws a calm line.
+function evenSteps(points, start, end) {
+  const size = 20 * 60000;
+  const steps = [];
+  for (let from = start; from < end; from += size) {
+    let [sum, time] = [0, 0];
+    points.forEach((point, i) => {
+      const a = Math.max(point.t, from);
+      const b = Math.min(points[i + 1]?.t ?? end, from + size, end);
+      if (b <= a) return;
+      sum += point.value * (b - a);
+      time += b - a;
+    });
+    if (time) steps.push({ t: steps.length ? from + size / 2 : Math.max(points[0].t, start), value: sum / time });
+  }
+  return steps;
 }
 
 async function fetchHistory(hass, entityIds, start, end, withAttributes) {
@@ -4860,9 +6010,49 @@ function entityRowsHtml(card, items, accent) {
   });
 }
 
+// How long the panel waits after an image before it asks for the next one.
+const CAMERA_PAUSE_MS = 700;
+const CAMERA_RETRY_MS = 5000;
+const CAMERA_MOVES = ['up', 'left', 'right', 'down'];
+
+const CAMERA_EXPANDED_STYLES = `
+  .watch { grid-template-columns: minmax(0, 64.5%) minmax(0, 1fr); }
+  .watch.alone { grid-template-columns: minmax(0, 1fr); }
+  .watch .cam { height: 100%; aspect-ratio: auto; border: 0; cursor: default; }
+  .watch .cam img { position: absolute; inset: 0; object-fit: contain; }
+  .watch .cam-offline { font-size: 18px; --mdc-icon-size: 76px; }
+  .watch-side {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .moves {
+    align-self: center;
+    display: grid;
+    grid-template-columns: repeat(3, 62px);
+    grid-auto-rows: 46px;
+    gap: 6px 10px;
+  }
+  ha-card.open .moves .step { width: 62px; height: 46px; --mdc-icon-size: 28px; }
+  .move-up { grid-area: 1 / 2; }
+  .move-left { grid-area: 2 / 1; }
+  .move-right { grid-area: 2 / 3; }
+  .move-down { grid-area: 3 / 2; }
+  .open-head .cam-rec { position: static; padding: 0; background: none; font-size: 15px; }
+  ha-card.hud .open-head .cam-rec { font-size: 18px; }
+  .open-head .header { gap: 20px; }
+  .expanded.narrow .watch .cam { height: auto; aspect-ratio: 16 / 9; }
+`;
+
 class BastideCameraCard extends BastideCard {
   static get styles() {
     return CAMERA_STYLES;
+  }
+
+  static get expandedStyles() {
+    return CAMERA_EXPANDED_STYLES;
   }
 
   static getConfigForm() {
@@ -4873,6 +6063,16 @@ class BastideCameraCard extends BastideCard {
         { name: 'name', selector: { text: {} } },
         { name: 'entities', selector: { entity: { multiple: true } } },
         { name: 'compact', selector: { boolean: {} } },
+        { name: 'expand', selector: { boolean: {} } },
+        {
+          type: 'grid',
+          name: '',
+          schema: CAMERA_MOVES.map((way) => ({
+            name: `move_${way}`, selector: { entity: { filter: [{ domain: 'button' }, { domain: 'input_button' }, { domain: 'script' }, { domain: 'scene' }] } },
+          })),
+        },
+        { name: 'night_vision_entity', selector: { entity: { filter: [{ domain: 'select' }, { domain: 'input_select' }] } } },
+        { name: 'privacy_entity', selector: { entity: { filter: [{ domain: 'switch' }, { domain: 'input_boolean' }] } } },
       ],
       computeLabel: (schema) => (schema.name ? lookup(null, `editor.camera.${schema.name}`) : undefined),
     };
@@ -4896,7 +6096,8 @@ class BastideCameraCard extends BastideCard {
   }
 
   watchedEntities() {
-    return [this._config.entity, ...entityItems(this._config.entities).map((i) => i.entity)].filter(Boolean);
+    const config = this._config;
+    return [config.entity, config.night_vision_entity, config.privacy_entity, ...entityList(config.entities)].filter(Boolean);
   }
 
   connectedCallback() {
@@ -4905,14 +6106,123 @@ class BastideCameraCard extends BastideCard {
       const seconds = toNumber(this._config?.refresh) || 10;
       this._timer = setInterval(() => {
         const img = this.shadowRoot.querySelector('.cam img');
-        if (img && this._src) img.src = `${this._src}&t=${Date.now()}`;
+        // Behind the open panel, nobody sees this one.
+        if (img && this._src && expanded.card !== this) img.src = this._frameUrl();
       }, seconds * 1000);
     }
   }
 
   disconnectedCallback() {
+    super.disconnectedCallback();
     clearInterval(this._timer);
     this._timer = null;
+  }
+
+  _frameUrl() {
+    return `${this._src}&t=${Date.now()}`;
+  }
+
+  // True when the camera's privacy mode hides the image.
+  _hidden() {
+    const id = this._config.privacy_entity;
+    return Boolean(id) && this._hass.states[id]?.state === 'on';
+  }
+
+  expansion(entityId) {
+    const { expand, entity } = this._config;
+    return expand && entity && (!entityId || entityId === entity) ? { view: {} } : null;
+  }
+
+  expandsWhole() {
+    return Boolean(this._config.expand && this._config.compact && this._config.entity);
+  }
+
+  _offlineHtml() {
+    const hidden = this._hidden();
+    return `<span class="cam-offline"><ha-icon icon="${hidden ? 'mdi:eye-off' : 'mdi:cctv-off'}"></ha-icon>${escapeHtml(this.t(hidden ? 'camera.hidden_image' : 'camera.offline'))}</span>`;
+  }
+
+  expandedContent() {
+    const config = this._config;
+    const hass = this._hass;
+    const accent = this.edgeAccent();
+    const stateObj = hass.states[config.entity];
+    const name = config.name || config.title || stateObj?.attributes?.friendly_name || '';
+    const hidden = this._hidden();
+    const sign = `<span class="cam-rec accent-${this._src ? accent : 'neutral'}"><span class="rec-dot${this._src ? ' fx-blink' : ''}"></span>${escapeHtml(this.t(this._src ? 'camera.live' : hidden ? 'camera.hidden' : 'camera.offline'))}</span>`;
+    const head = ui.header({ icon: 'mdi:cctv', title: name, accent, extra: sign });
+
+    const moves = CAMERA_MOVES.map((way) => {
+      const id = config[`move_${way}`];
+      if (!id) return '';
+      const domain = id.split('.')[0];
+      const service = ['button', 'input_button'].includes(domain) ? `${domain}.press` : 'homeassistant.turn_on';
+      return `<button type="button" class="step move-${way}" aria-label="${escapeHtml(this.t(`camera.${way}`))}" ${ui.action(service, { entity_id: id })}><ha-icon icon="mdi:arrow-${way}-bold"></ha-icon></button>`;
+    }).join('');
+    const night = config.night_vision_entity ? hass.states[config.night_vision_entity] : undefined;
+    const options = isUsable(night) ? (night.attributes?.options || []).map((option) => {
+      let text = lookup(hass, `camera.options.${option}`);
+      try {
+        text = text || hass.formatEntityState?.(night, option);
+      } catch (err) {
+        text = '';
+      }
+      return {
+        text: text || option,
+        active: night.state === option,
+        action: ui.action(`${config.night_vision_entity.split('.')[0]}.select_option`, { entity_id: config.night_vision_entity, option }),
+      };
+    }) : [];
+    const privacy = config.privacy_entity ? hass.states[config.privacy_entity] : undefined;
+    const items = entityItems(config.entities);
+    const side = [
+      moves ? `<div class="options"><span class="options-label">${escapeHtml(this.t('camera.move'))}</span><div class="moves" role="group" aria-label="${escapeHtml(this.t('camera.move'))}">${moves}</div></div>` : '',
+      options.length ? ui.options({ label: this.t('camera.night_vision'), items: options }) : '',
+      isUsable(privacy) ? `<div class="options-row"><button type="button" class="seg${hidden ? ' active' : ''}" aria-pressed="${hidden}"
+        ${ui.action('homeassistant.toggle', { entity_id: config.privacy_entity })}><span><ha-icon icon="mdi:eye-off"></ha-icon>${escapeHtml(this.t('camera.hide'))}</span></button></div>` : '',
+      items.length ? ui.list(entityRowsHtml(this, items, accent)) : '',
+    ].join('');
+    const body = `
+      <div class="open-body watch accent-${accent}${side ? '' : ' alone'}">
+        <div class="cam">${this._src ? `<img data-keep="frame" alt="${escapeHtml(name)}">` : this._offlineHtml()}</div>
+        ${side ? `<div class="watch-side">${side}</div>` : ''}
+      </div>`;
+    return { title: name, head, body, accent };
+  }
+
+  // In large, the next image is asked for as soon as the last one has come, at
+  // most every CAMERA_PAUSE_MS.
+  // Each one is loaded aside, then takes the place of the one on screen.
+  async expandedDrawn(el) {
+    const img = el.querySelector('img[data-keep]');
+    const last = this.shadowRoot.querySelector('.cam img');
+    if (img && !img.src && last) img.src = last.src;
+    if (this._watching) return;
+    this._watching = true;
+    const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+    while (expanded.card === this && expanded.el === el) {
+      if (this._src) {
+        const asked = Date.now();
+        const next = new Image();
+        next.src = this._frameUrl();
+        try {
+          await next.decode();
+          const shown = el.querySelector('img[data-keep]');
+          if (shown) {
+            next.alt = shown.alt;
+            next.dataset.keep = shown.dataset.keep;
+            shown.replaceWith(next);
+          }
+          await wait(Math.max(50, CAMERA_PAUSE_MS - (Date.now() - asked)));
+        } catch (err) {
+          await wait(CAMERA_RETRY_MS);
+        }
+      } else {
+        await wait(CAMERA_PAUSE_MS);
+      }
+    }
+    this._watching = false;
+    if (expanded.card === this) this.expandedDrawn(expanded.el);
   }
 
   renderContent() {
@@ -4921,13 +6231,13 @@ class BastideCameraCard extends BastideCard {
     const accent = accentName(config.color, 'pink');
     const header = config.compact ? '' : ui.header({ icon: 'mdi:cctv', title: config.title || '', accent });
     const stateObj = config.entity ? hass.states[config.entity] : undefined;
-    this._src = isUsable(stateObj) ? stateObj.attributes?.entity_picture : null;
+    this._src = isUsable(stateObj) && !this._hidden() ? stateObj.attributes?.entity_picture : null;
     const label = config.name || stateObj?.attributes?.friendly_name || '';
     const frame = `
       <button type="button" class="cam accent-${accent}" ${config.entity ? `data-entity="${escapeHtml(config.entity)}"` : ''}>
         ${this._src
-          ? `<img src="${escapeHtml(`${this._src}&t=${Date.now()}`)}" alt="${escapeHtml(label)}">`
-          : `<span class="cam-offline"><ha-icon icon="mdi:cctv-off"></ha-icon>${escapeHtml(this.t('camera.offline'))}</span>`}
+          ? `<img src="${escapeHtml(this._frameUrl())}" alt="${escapeHtml(label)}">`
+          : this._offlineHtml()}
         ${label ? `<span class="cam-label">${escapeHtml(label)}</span>` : ''}
         ${this._src ? `<span class="cam-rec"><span class="rec-dot fx-blink"></span>${escapeHtml(this.t('camera.live'))}</span>` : ''}
       </button>`;
@@ -5117,11 +6427,8 @@ class BastideNavCard extends BastideCard {
 /* 4j. Media card                                                           */
 /* ------------------------------------------------------------------------ */
 
-// media_player supported_features bits used by the card.
-const MEDIA_FEATURES = { PAUSE: 1, VOLUME_SET: 4, VOLUME_MUTE: 8, PREVIOUS: 16, NEXT: 32, PLAY: 16384 };
-const VOLUME_CELLS = 10;
 
-const MEDIA_STYLES = `
+const MEDIA_STYLES = `${VOLUME_STYLES}
   .player {
     display: flex;
     align-items: center;
@@ -5233,29 +6540,6 @@ const MEDIA_STYLES = `
     color: var(--bc-on-accent);
     --mdc-icon-size: 28px;
   }
-  .volume {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .volume .step {
-    width: 36px;
-    height: 32px;
-    --mdc-icon-size: 18px;
-  }
-  .cells {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(${VOLUME_CELLS}, 1fr);
-    gap: 3px;
-  }
-  .cell {
-    height: 14px;
-    border-radius: 2px;
-    background: var(--bc-surface);
-  }
-  .cell.on { background: var(--accent); }
-  .cells.muted .cell.on { background: color-mix(in srgb, var(--accent) 35%, transparent); }
   .browse {
     align-self: stretch;
     display: flex;
@@ -5279,8 +6563,7 @@ const MEDIA_STYLES = `
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
-  ha-card.hud .bar,
-  ha-card.hud .cell {
+  ha-card.hud .bar {
     border-radius: 0;
     transform: skewX(-12deg);
   }
@@ -5437,7 +6720,78 @@ function mediaPosition(stateObj) {
   return duration ? Math.min(Math.max(now, 0), duration) : Math.max(now, 0);
 }
 
+const MEDIA_EXPANDED_STYLES = `
+  .music { grid-template-columns: minmax(0, 1fr) 236px; }
+  .music.alone { grid-template-columns: minmax(0, 1fr); }
+  .music-now {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .music-track { display: flex; align-items: center; gap: 20px; }
+  .music .art { width: 126px; height: 126px; --mdc-icon-size: 66px; }
+  .music .track { gap: 3px; }
+  ha-card.open .music .track-title { font-size: 30px; line-height: 38px; }
+  .music .track-line { font-size: 20px; line-height: 26px; color: var(--primary-text-color); }
+  .music .track-soft { min-height: 22px; font-size: 16px; line-height: 22px; color: var(--secondary-text-color); }
+  .seek { display: block; width: 100%; padding: 8px 0; margin: -8px 0; }
+  .music .bar { display: block; height: 9px; }
+  .music .bar-fill { display: block; }
+  .music .times { min-height: 17px; font-size: 14px; line-height: 17px; }
+  .music .controls { justify-content: space-between; padding: 0 7px; gap: 10px; }
+  .music .controls > div { display: flex; gap: 10px; }
+  ha-card.open .music .controls .step { width: 78px; height: 62px; --mdc-icon-size: 34px; }
+  ha-card.open .music .controls .step.main { width: 108px; background: var(--accent); --mdc-icon-size: 42px; }
+  ha-card.open .music .controls .seg { width: 66px; min-height: 62px; padding: 0; --mdc-icon-size: 24px; }
+  .music .controls [disabled] { opacity: 0.4; cursor: default; }
+  .music-list {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .music-list .shortcut { flex: 0 1 44px; min-height: 38px; padding: 0 13px; gap: 10px; }
+  .open-head .header { gap: 20px; }
+  .open-head .header > .title { flex: 0 1 auto; }
+  .open-head .header > .segmented { gap: 8px; }
+  ha-card.hud.open .header > .segmented { margin-left: 0; }
+  ha-card.hud.open .header > .title {
+    padding: 0 0 0 6px;
+    font-size: 27px;
+    line-height: 32px;
+    color: var(--primary-text-color);
+    background: none;
+    transform: none;
+  }
+  ha-card.hud.open .header > .title > span { transform: none; }
+  ha-card.open .music .track-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  ha-card.hud.open .music .track-title { font-size: 34px; line-height: 38px; }
+  .expanded.narrow .music .art { width: 84px; height: 84px; --mdc-icon-size: 44px; }
+  .expanded.narrow .music-track { gap: 14px; }
+  .expanded.narrow ha-card.open .music .track-title { font-size: 22px; line-height: 27px; }
+  .expanded.narrow .music .track-line { font-size: 16px; line-height: 21px; }
+  .expanded.narrow .music .controls, .expanded.narrow .music .controls > div { gap: 7px; }
+  .expanded.narrow ha-card.open .music .controls .step { width: 58px; height: 52px; --mdc-icon-size: 28px; }
+  .expanded.narrow ha-card.open .music .controls .step.main { width: 76px; --mdc-icon-size: 34px; }
+  .expanded.narrow ha-card.open .music .controls .seg { width: 44px; min-height: 52px; }
+  .expanded.narrow .music-list .shortcut { flex: 0 0 46px; }
+  .expanded.narrow ha-card.open .volume .step { width: 42px; }
+`;
+
 class BastideMediaCard extends BastideCard {
+  static get expandedStyles() {
+    return MEDIA_EXPANDED_STYLES;
+  }
+
   static get styles() {
     return MEDIA_STYLES;
   }
@@ -5459,6 +6813,7 @@ class BastideMediaCard extends BastideCard {
         },
         { name: 'browse_path', selector: { text: {} } },
         { name: 'compact', selector: { boolean: {} } },
+        { name: 'expand', selector: { boolean: {} } },
       ],
       computeLabel: (schema) => (schema.name ? lookup(null, `editor.media.${schema.name}`) : undefined),
       computeHelper: (schema) => (schema.name ? lookup(null, `editor.media.${schema.name}_help`) : undefined),
@@ -5528,8 +6883,139 @@ class BastideMediaCard extends BastideCard {
   }
 
   disconnectedCallback() {
+    super.disconnectedCallback();
     clearInterval(this._timer);
     this._timer = null;
+  }
+
+  expansion() {
+    return this._config.expand && this._players().length ? { view: {} } : null;
+  }
+
+  expandsWhole() {
+    return Boolean(this._config.expand && this._players().length);
+  }
+
+  expandedContent() {
+    const hass = this._hass;
+    const accent = this.edgeAccent();
+    const entityId = this._current();
+    const stateObj = hass.states[entityId];
+    const a = stateObj?.attributes || {};
+    const speakers = this._speakers();
+    const name = this._config.title || this.t('media.title');
+    const tabs = speakers.length > 1
+      ? `<div class="segmented" role="group" aria-label="${escapeHtml(this.t('media.players'))}">${speakers.map(({ entity, icon }) => `
+          <button type="button" class="seg accent-${accent}${entity === entityId ? ' active' : ''}" aria-pressed="${entity === entityId}"
+            data-local="player:${escapeHtml(entity)}"><span><ha-icon icon="${escapeHtml(icon || 'mdi:speaker')}"></ha-icon>${escapeHtml(this._playerName(entity))}</span></button>`).join('')}</div>`
+      : '';
+    const head = ui.header({ icon: 'mdi:music', title: name, accent, extra: tabs });
+    const list = [
+      ...this._shortcuts().map((item, index) => this._shortcutHtml(item, index)),
+      this._browsePath() ? this._shortcutHtml({ icon: 'mdi:playlist-music', name: this.t('media.browse_all'), path: this._browsePath() }) : '',
+    ].join('');
+
+    const active = hasTrack(stateObj);
+    const usable = isUsable(stateObj);
+    let title = this.t('media.nothing');
+    if (!usable) title = this.t(stateObj ? 'media.unavailable' : 'entities.missing');
+    else if (active && a.media_title) title = a.media_title;
+    const artist = active ? (a.media_artist || a.media_album_artist || '') : (usable && list ? this.t('media.pick') : '');
+    const next = active ? this._nextTitle(entityId, a) : '';
+    const soft = next ? this.t('media.up_next', { title: next }) : (active ? a.media_album_name || '' : '');
+    const picture = active ? a.entity_picture : null;
+    const features = toNumber(a.supported_features) || 0;
+    const duration = toNumber(a.media_duration);
+    const position = mediaPosition(stateObj);
+    const timed = active && duration && position !== null;
+    const bar = `<span class="bar"><span class="bar-fill" style="width: ${timed ? ((position / duration) * 100).toFixed(1) : (active ? 100 : 0)}%"></span></span>`;
+    const progress = `
+      <div class="progress">
+        ${timed && features & MEDIA_FEATURES.SEEK
+    ? `<button type="button" class="seek" data-local="seek" aria-label="${escapeHtml(this.t('media.seek'))}">${bar}</button>` : bar}
+        <div class="times"><span class="time-now">${timed ? formatDuration(position) : (active ? escapeHtml(this.t('media.live')) : '')}</span><span>${timed ? formatDuration(duration) : ''}</span></div>
+      </div>`;
+    const body = `
+      <div class="open-body music accent-${accent}${list ? '' : ' alone'}">
+        <div class="music-now">
+          <div class="music-track">
+            <span class="art">${picture ? `<img src="${escapeHtml(picture)}" alt="">` : '<ha-icon icon="mdi:music-note"></ha-icon>'}</span>
+            <div class="track">
+              <span class="track-title">${escapeHtml(title)}</span>
+              <span class="track-line">${escapeHtml(artist)}</span>
+              <span class="track-line track-soft">${escapeHtml(soft)}</span>
+            </div>
+          </div>
+          ${progress}
+          ${this._expandedControls(entityId, stateObj, active)}
+          ${usable ? volumeHtml(this, entityId, stateObj) : ''}
+        </div>
+        ${list ? `<div class="music-list">${list}</div>` : ''}
+      </div>`;
+    return { title: name, head, body, accent };
+  }
+
+  // Shuffle, previous, play, next, repeat: those the speaker knows, dimmed
+  // while there is nothing to play.
+  _expandedControls(entityId, stateObj, active) {
+    const a = stateObj?.attributes || {};
+    const features = toNumber(a.supported_features) || 0;
+    const has = (name) => Boolean(features & MEDIA_FEATURES[name]);
+    const act = (service, data) => (active ? ui.action(`media_player.${service}`, { entity_id: entityId, ...data }) : 'disabled');
+    const step = (service, icon, label, main = false) => `
+      <button type="button" class="step${main ? ' main' : ''}" aria-label="${escapeHtml(label)}" ${act(service)}><ha-icon icon="${icon}"></ha-icon></button>`;
+    const option = (on, service, data, icon, label) => `
+      <button type="button" class="seg${on ? ' active' : ''}" aria-pressed="${on}" aria-label="${escapeHtml(label)}" ${act(service, data)}><span><ha-icon icon="${icon}"></ha-icon></span></button>`;
+    const playing = stateObj?.state === 'playing' && active;
+    const repeat = a.repeat || 'off';
+    const shuffled = Boolean(a.shuffle);
+    const middle = [
+      has('PREVIOUS') ? step('media_previous_track', 'mdi:skip-previous', this.t('media.previous')) : '',
+      has('PAUSE') || has('PLAY') ? step('media_play_pause', playing ? 'mdi:pause' : 'mdi:play', this.t(playing ? 'media.pause' : 'media.play'), true) : '',
+      has('NEXT') ? step('media_next_track', 'mdi:skip-next', this.t('media.next')) : '',
+    ].join('');
+    if (!middle) return '';
+    return `
+      <div class="controls">
+        <div>${has('SHUFFLE') ? option(shuffled, 'shuffle_set', { shuffle: !shuffled }, 'mdi:shuffle-variant', this.t('media.shuffle')) : ''}</div>
+        <div>${middle}</div>
+        <div>${has('REPEAT')
+    ? option(repeat !== 'off', 'repeat_set', { repeat: { off: 'all', all: 'one', one: 'off' }[repeat] || 'off' }, repeat === 'one' ? 'mdi:repeat-once' : 'mdi:repeat', this.t('media.repeat')) : ''}</div>
+      </div>`;
+  }
+
+  // What comes next is only known to some speakers: Music Assistant tells it.
+  _nextTitle(entityId, a) {
+    const key = [entityId, a.media_content_id, a.media_title, a.shuffle, a.repeat].join('|');
+    if (key !== this._nextKey) {
+      this._nextKey = key;
+      this._next = '';
+      this._askNext(entityId, key);
+    }
+    return this._next;
+  }
+
+  async _askNext(entityId, key) {
+    const hass = this._hass;
+    if (hass.entities?.[entityId]?.platform !== 'music_assistant' || !hass.services?.music_assistant?.get_queue) return;
+    try {
+      const answer = await hass.callWS({
+        type: 'call_service', domain: 'music_assistant', service: 'get_queue', target: { entity_id: entityId }, return_response: true,
+      });
+      const next = answer?.response?.[entityId]?.next_item;
+      if (key !== this._nextKey) return;
+      this._next = next?.media_item?.name || next?.name || '';
+      if (this._next && expanded.card === this) expanded.update();
+    } catch (err) {
+      // The panel does without it.
+    }
+  }
+
+  _shortcutHtml({ icon, name, media_id: id, path }, index) {
+    const pending = index !== undefined && this._pending === index;
+    return `
+      <button type="button" class="shortcut accent-${this.edgeAccent()}${pending ? ' pending' : ''}" data-local="${escapeHtml(path ? `nav:${path}` : `play:${index}`)}">
+        <ha-icon icon="${escapeHtml(icon || 'mdi:music')}"></ha-icon><span>${escapeHtml(name || id || path)}</span></button>`;
   }
 
   // Moves the progress bar every second without redrawing the card.
@@ -5543,13 +7029,21 @@ class BastideMediaCard extends BastideCard {
     if (stateObj?.state !== 'playing') return;
     const position = mediaPosition(stateObj);
     const duration = toNumber(stateObj.attributes?.media_duration);
-    const fill = this.shadowRoot.querySelector('.bar-fill');
-    const now = this.shadowRoot.querySelector('.time-now');
-    if (fill && duration && position !== null) fill.style.width = `${(position / duration) * 100}%`;
-    if (now && position !== null) now.textContent = formatDuration(position);
+    if (!duration || position === null) return;
+    for (const fill of this.shadowRoot.querySelectorAll('.bar-fill')) fill.style.width = `${(position / duration) * 100}%`;
+    for (const now of this.shadowRoot.querySelectorAll('.time-now')) now.textContent = formatDuration(position);
   }
 
-  onLocal(action) {
+  onLocal(action, target, ev) {
+    if (action === 'seek') {
+      const entityId = this._current();
+      const box = target.getBoundingClientRect();
+      const share = Math.min(1, Math.max(0, (ev.clientX - box.left) / box.width));
+      const duration = toNumber(this._hass.states[entityId]?.attributes?.media_duration);
+      // From the keyboard, a click has no position on the bar.
+      if (ev.detail && duration) this._hass.callService('media_player', 'media_seek', { entity_id: entityId, seek_position: Math.round(share * duration) });
+      return;
+    }
     if (action.startsWith('player:')) {
       this._selected = action.slice(7);
       this._selectedAt = Date.now();
@@ -5569,6 +7063,7 @@ class BastideMediaCard extends BastideCard {
     if (action.startsWith('nav:')) {
       const path = action.slice(4);
       if (!path.startsWith('/') || path === window.location.pathname) return;
+      expanded.close();
       window.history.pushState(null, '', path);
       window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
     }
@@ -5608,26 +7103,23 @@ class BastideMediaCard extends BastideCard {
     const path = this._browsePath();
     const change = choice || path
       ? `<button type="button" class="step" aria-label="${escapeHtml(this.t(choice ? 'media.change' : 'media.browse'))}"
-          data-local="${choice ? 'choose' : `nav:${escapeHtml(path)}`}"><ha-icon icon="mdi:playlist-music"></ha-icon></button>`
+          data-local="${this._config.expand ? 'expand' : choice ? 'choose' : `nav:${escapeHtml(path)}`}"><ha-icon icon="mdi:playlist-music"></ha-icon></button>`
       : '';
-    return player + progress + this._controls(entityId, stateObj, change) + this._volume(entityId, stateObj);
+    return player + progress + this._controls(entityId, stateObj, change) + volumeHtml(this, entityId, stateObj, Boolean(this._config.compact));
   }
 
   // Nothing playing, or another choice to make: speakers, then shortcuts.
   _compactChoice(entityId, stateObj, playing) {
     const accent = this.edgeAccent();
     const speakers = this._speakers();
-    const path = this._browsePath();
-    const button = ({ icon, name, local, pending }) => `
-      <button type="button" class="shortcut accent-${accent}${pending ? ' pending' : ''}" data-local="${escapeHtml(local)}">
-        <ha-icon icon="${escapeHtml(icon)}"></ha-icon><span>${escapeHtml(name)}</span></button>`;
-    const shortcuts = this._shortcuts().map((item, index) => button({
-      icon: item.icon || 'mdi:music',
-      name: item.name || item.media_id || item.path,
-      local: item.path ? `nav:${item.path}` : `play:${index}`,
-      pending: this._pending === index,
-    }));
-    if (path) shortcuts.push(button({ icon: 'mdi:playlist-music', name: this.t('media.choose'), local: `nav:${path}` }));
+    const items = this._shortcuts().map((item, index) => this._shortcutHtml(item, index));
+    // A card that opens in large keeps its first shortcuts and shows the rest there.
+    const shortcuts = this._config.expand ? items.slice(0, 3) : items;
+    if (this._config.expand) {
+      shortcuts.push(`<button type="button" class="shortcut accent-${accent}" data-local="expand"><ha-icon icon="mdi:playlist-music"></ha-icon><span>${escapeHtml(this.t('media.choose'))}</span></button>`);
+    } else if (this._browsePath()) {
+      shortcuts.push(this._shortcutHtml({ icon: 'mdi:playlist-music', name: this.t('media.choose'), path: this._browsePath() }));
+    }
     const row = speakers.length > 1 || playing
       ? `<div class="speakers" role="group" aria-label="${escapeHtml(this.t('media.players'))}">
           ${speakers.map(({ entity, icon }) => `
@@ -5664,42 +7156,6 @@ class BastideMediaCard extends BastideCard {
     if (has(MEDIA_FEATURES.NEXT)) buttons.push(button('media_next_track', 'mdi:skip-next', this.t('media.next')));
     if (extra) buttons.push(extra);
     return buttons.length ? `<div class="controls">${buttons.join('')}</div>` : '';
-  }
-
-  _volume(entityId, stateObj) {
-    const a = stateObj.attributes || {};
-    const features = toNumber(a.supported_features) || 0;
-    const level = toNumber(a.volume_level);
-    if (!(features & MEDIA_FEATURES.VOLUME_SET) || level === null) return '';
-    const muted = Boolean(a.is_volume_muted);
-    const set = (value) => ui.action('media_player.volume_set', {
-      entity_id: entityId,
-      volume_level: Number(Math.min(1, Math.max(0, value)).toFixed(2)),
-    });
-    const lit = Math.round(level * VOLUME_CELLS);
-    const cells = Array.from({ length: VOLUME_CELLS }, (_, i) => `
-      <button type="button" class="cell${i < lit ? ' on' : ''}" aria-label="${escapeHtml(this.t('media.volume_to', { value: (i + 1) * 10 }))}"
-        ${set((i + 1) / VOLUME_CELLS)}></button>`).join('');
-    if (this._config.compact) {
-      return `
-        <div class="volume">
-          <button type="button" class="step" aria-label="${escapeHtml(this.t('media.volume_down'))}" ${set(level - 0.05)}><ha-icon icon="mdi:volume-minus"></ha-icon></button>
-          <div class="cells${muted ? ' muted' : ''}">${cells}</div>
-          <button type="button" class="step" aria-label="${escapeHtml(this.t('media.volume_up'))}" ${set(level + 0.05)}><ha-icon icon="mdi:volume-plus"></ha-icon></button>
-        </div>`;
-    }
-    const mute = features & MEDIA_FEATURES.VOLUME_MUTE
-      ? `<button type="button" class="step" aria-label="${escapeHtml(this.t(muted ? 'media.unmute' : 'media.mute'))}"
-          ${ui.action('media_player.volume_mute', { entity_id: entityId, is_volume_muted: !muted })}>
-          <ha-icon icon="${muted ? 'mdi:volume-off' : 'mdi:volume-high'}"></ha-icon></button>`
-      : '<span class="icon"><ha-icon icon="mdi:volume-high"></ha-icon></span>';
-    return `
-      <div class="volume">
-        ${mute}
-        <button type="button" class="step" aria-label="${escapeHtml(this.t('media.volume_down'))}" ${set(level - 0.05)}><ha-icon icon="mdi:minus"></ha-icon></button>
-        <div class="cells${muted ? ' muted' : ''}">${cells}</div>
-        <button type="button" class="step" aria-label="${escapeHtml(this.t('media.volume_up'))}" ${set(level + 0.05)}><ha-icon icon="mdi:plus"></ha-icon></button>
-      </div>`;
   }
 
   renderContent() {
@@ -5777,7 +7233,7 @@ class BastideMediaCard extends BastideCard {
       : '';
 
     const controls = stateObj.state === 'off' || showsDashboard(stateObj) ? '' : this._controls(entityId, stateObj);
-    const volume = stateObj.state === 'off' ? '' : this._volume(entityId, stateObj);
+    const volume = stateObj.state === 'off' ? '' : volumeHtml(this, entityId, stateObj, Boolean(this._config.compact));
     return header + switcher + player + progress
       + (controls ? `<div class="accent-${accent}">${controls}</div>` : '')
       + (volume ? `<div class="accent-${accent}">${volume}</div>` : '')
@@ -6722,7 +8178,6 @@ class BastideLayersCard extends BastideCard {
 // weather supported_features bits, by forecast type.
 const FORECAST_FEATURES = { daily: 1, hourly: 2 };
 const FORECAST_COLUMNS = 5;
-const HOUR_MS = 3600000;
 const FORECAST_RETRY_MS = 30000;
 
 // Icon and accent of each weather condition of Home Assistant.
@@ -6844,7 +8299,7 @@ function wholeDegrees(hass, value) {
 
 // One column every two hours from the next hour on, each with the rain that
 // falls until the next column.
-function comingHours(forecast) {
+function comingHours(forecast, count = FORECAST_COLUMNS) {
   const now = Date.now();
   const hours = forecast
     .map((item) => ({ ...item, time: Date.parse(item.datetime) }))
@@ -6857,7 +8312,7 @@ function comingHours(forecast) {
       last.rain = last.rain === null ? toNumber(hour.precipitation) : last.rain + (toNumber(hour.precipitation) || 0);
       last.chance = Math.max(last.chance, toNumber(hour.precipitation_probability) || 0);
     } else {
-      if (columns.length === FORECAST_COLUMNS) break;
+      if (columns.length === count) break;
       columns.push({ ...hour, rain: toNumber(hour.precipitation), chance: toNumber(hour.precipitation_probability) || 0 });
     }
   }
@@ -6865,14 +8320,14 @@ function comingHours(forecast) {
 }
 
 // Today, then the days after it.
-function comingDays(hass, forecast) {
+function comingDays(hass, forecast, count = FORECAST_COLUMNS) {
   const dateOf = (date) => formatHome(hass, date, { year: 'numeric', month: 'numeric', day: 'numeric' });
   const today = dateOf(new Date());
   const days = forecast.map((item) => ({ ...item, time: Date.parse(item.datetime) })).filter((item) => item.time);
   const index = days.findIndex((item) => dateOf(new Date(item.time)) === today);
   return {
     today: days[index],
-    next: days.filter((item, i) => (index < 0 ? item.time > Date.now() : i > index)).slice(0, FORECAST_COLUMNS),
+    next: days.filter((item, i) => (index < 0 ? item.time > Date.now() : i > index)).slice(0, count),
   };
 }
 
@@ -6884,6 +8339,22 @@ function alertHtml(card, entityId) {
   return `
     <button type="button" class="alert alert-${level}" data-entity="${escapeHtml(entityId)}">
       <ha-icon icon="mdi:alert"></ha-icon><span>${escapeHtml(card.t(`weather.alert_${level}`))}</span></button>`;
+}
+
+// The same alert in full: some services give one level per kind of weather, as
+// attributes of the sensor.
+function alertDetailsHtml(card, entityId) {
+  const stateObj = entityId ? card._hass.states[entityId] : undefined;
+  const levelOf = (value) => ALERT_LEVELS[String(value).toLowerCase()];
+  const level = levelOf(stateObj?.state);
+  if (!level) return '';
+  const text = card.t(`weather.alert_${level}`);
+  const kinds = Object.entries(stateObj.attributes || {})
+    .filter(([, value]) => typeof value === 'string' && levelOf(value) === level)
+    .map(([name]) => name);
+  const label = kinds.length
+    ? card.t('weather.alert_named', { name: kinds.join(', '), level: text.charAt(0).toLowerCase() + text.slice(1) }) : text;
+  return `<span class="alert alert-${level}"><ha-icon icon="mdi:alert"></ha-icon><span>${escapeHtml(label)}</span></span>`;
 }
 
 const WEATHER_NOW_STYLES = `
@@ -7079,6 +8550,7 @@ const screensaver = {
   // A modal dialog sits above everything, including a dialog left open.
   open() {
     if (this.dialog) return;
+    expanded.close();
     const dialog = document.createElement('dialog');
     dialog.className = 'bastide-screensaver';
     dialog.setAttribute('aria-label', translate(liveHass(), 'clock.wake'));
@@ -7391,6 +8863,14 @@ class BastideClockCard extends BastideCard {
     else fullScreen.close(this);
   }
 
+  // The weather in the bar opens the weather card of the page, if it can.
+  expansion(entityId) {
+    const { weather_entity: weather, alert_entity: alert } = this._config;
+    if (!entityId || ![weather, alert].includes(entityId)) return null;
+    const card = [...expanded.cards].find((item) => item instanceof BastideWeatherCard && item.isConnected && item._config.entity === weather);
+    return card ? { card, view: {} } : null;
+  }
+
   onLocal(action) {
     if (action === 'sleep') screensaver.open();
   }
@@ -7502,9 +8982,114 @@ const WEATHER_STYLES = `
   ha-card.compact .forecast + .forecast { padding-top: 5px; }
 `;
 
+const EXPANDED_HOURS = 12;
+const EXPANDED_DAYS = 7;
+
+const WEATHER_EXPANDED_STYLES = `
+  .sky { grid-template-columns: 208px minmax(0, 1fr); }
+  .sky-now {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sky-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 52px;
+    line-height: 70px;
+    font-weight: 600;
+    white-space: nowrap;
+    --mdc-icon-size: 74px;
+  }
+  .sky-main ha-icon { flex-shrink: 0; color: var(--accent); }
+  .sky-text { display: flex; flex-direction: column; font-size: 16px; line-height: 20px; color: var(--secondary-text-color); }
+  .sky-condition { font-size: 22px; line-height: 28px; font-weight: 600; color: var(--primary-text-color); }
+  .facts { display: flex; flex-direction: column; gap: 5px; }
+  .fact {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--divider-color);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--secondary-text-color);
+  }
+  .fact strong { font-size: 18px; font-weight: 600; white-space: nowrap; color: var(--primary-text-color); }
+  .sky-next { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  .hours-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); text-align: center; white-space: nowrap; }
+  .hour-top { display: flex; flex-direction: column; align-items: center; gap: 1px; --mdc-icon-size: 27px; }
+  .hour-top ha-icon { color: var(--accent); }
+  .hour-time { font-size: 13px; line-height: 17px; font-weight: 600; color: var(--secondary-text-color); }
+  .hour-note { padding-top: 3px; font-size: 13px; line-height: 16px; color: var(--secondary-text-color); }
+  .hour-note.wet { font-weight: 600; color: var(--bc-blue); }
+  .hours-chart { position: relative; height: 104px; }
+  .hours-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hours-chart rect { fill: var(--bc-blue); opacity: 0.35; }
+  .hours-chart path {
+    fill: none;
+    stroke: var(--bc-yellow);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .hours-chart span {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    padding-bottom: 5px;
+    font-size: 15px;
+    line-height: 18px;
+    font-weight: 600;
+  }
+  .days-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 7px; }
+  .day-tile {
+    box-sizing: border-box;
+    min-height: 116px;
+    padding: 6px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+    border-radius: 10px;
+    background: var(--bc-surface);
+    --mdc-icon-size: 32px;
+  }
+  .day-tile ha-icon { color: var(--accent); }
+  .day-name { font-size: 14px; line-height: 17px; font-weight: 600; }
+  .day-name::first-letter { text-transform: uppercase; }
+  .day-temp { font-size: 18px; line-height: 22px; font-weight: 600; }
+  .day-temp small { font-size: 0.8em; font-weight: 400; color: var(--secondary-text-color); }
+  .open-head .alert { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 17px; line-height: 22px; white-space: normal; --mdc-icon-size: 20px; }
+  .open-head .header { gap: 20px; }
+  .open-head .alert ha-icon { flex-shrink: 0; }
+  ha-card.hud :is(.sky-main, .sky-condition, .fact strong, .hour-time, .hour-note, .hours-chart span, .day-name, .day-temp) {
+    font-family: var(--ha-font-family-heading, inherit);
+  }
+  ha-card.hud .sky-main { font-size: 66px; font-style: italic; font-weight: 800; }
+  ha-card.hud .sky-condition { font-size: 25px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  ha-card.hud .fact strong { font-size: 20px; font-style: italic; font-weight: 800; }
+  ha-card.hud .hour-time { font-size: 14px; font-weight: 700; text-transform: uppercase; }
+  ha-card.hud .hours-chart span { font-size: 17px; font-style: italic; font-weight: 800; }
+  ha-card.hud .day-tile { border-radius: 0; }
+  ha-card.hud .day-name { font-size: 15px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+  ha-card.hud .day-temp { font-size: 22px; font-style: italic; font-weight: 800; }
+  ha-card.hud .day-temp small { font-weight: 700; }
+  .expanded.narrow .hours { min-width: 560px; }
+  .expanded.narrow .days-grid { min-width: 480px; }
+`;
+
 class BastideWeatherCard extends BastideCard {
   static get styles() {
     return WEATHER_NOW_STYLES + WEATHER_STYLES;
+  }
+
+  static get expandedStyles() {
+    return WEATHER_EXPANDED_STYLES;
   }
 
   static getConfigForm() {
@@ -7523,6 +9108,7 @@ class BastideWeatherCard extends BastideCard {
           },
         },
         { name: 'compact', selector: { boolean: {} } },
+        { name: 'expand', selector: { boolean: {} } },
       ],
       computeLabel: (schema) => (schema.name ? lookup(null, `editor.weather.${schema.name}`) : undefined),
       computeHelper: (schema) => (schema.name ? lookup(null, `editor.weather.${schema.name}_help`) : undefined),
@@ -7552,6 +9138,123 @@ class BastideWeatherCard extends BastideCard {
     this._feed.sync(this._hass, this._config.entity, ['hourly', 'daily']);
   }
 
+  expansion() {
+    return this._config.expand && this._config.entity ? { view: {} } : null;
+  }
+
+  expandsWhole() {
+    return Boolean(this._config.expand && this._config.entity);
+  }
+
+  expandedContent() {
+    const hass = this._hass;
+    const { entity, title, alert_entity: alertEntity } = this._config;
+    const stateObj = hass.states[entity];
+    const accent = this.edgeAccent();
+    const name = title || this.t('weather.title');
+    const head = ui.header({ icon: 'mdi:weather-partly-cloudy', title: name, accent, extra: alertDetailsHtml(this, alertEntity) });
+    if (!isUsable(stateObj)) return { title: name, head, body: `<div class="open-body">${ui.setup(this.t('weather.unavailable'))}</div>` };
+
+    const a = stateObj.attributes || {};
+    const hourly = this._feed?.hourly || [];
+    const { today, next } = comingDays(hass, this._feed?.daily || [], EXPANDED_DAYS);
+    const look = this._look(stateObj.state, Date.now());
+    const speed = (value) => `${formatNumber(hass, Math.round(value), 0)} ${a.wind_speed_unit || ''}`.trim();
+    const current = hourly.filter((hour) => Date.parse(hour.datetime) <= Date.now()).pop() || hourly[0];
+    const facts = [
+      ['wind_speed', a.wind_speed, speed],
+      ['gusts', a.wind_gust_speed ?? current?.wind_gust_speed, speed],
+      ['humidity', a.humidity, (value) => `${formatNumber(hass, Math.round(value), 0)} %`],
+      ['pressure', a.pressure, (value) => `${formatNumber(hass, a.pressure_unit === 'inHg' ? value : Math.round(value))} ${a.pressure_unit || ''}`.trim()],
+      ['rain_today', today?.precipitation, (value) => this._rain(value)],
+    ].filter(([, value]) => toNumber(value) !== null)
+      .map(([key, value, write]) => `<div class="fact"><span>${escapeHtml(this.t(`weather.${key}`))}</span><strong>${escapeHtml(write(toNumber(value)))}</strong></div>`);
+    const range = toNumber(today?.temperature) !== null && toNumber(today?.templow) !== null
+      ? `<span>${escapeHtml(this.t('weather.range_today', { low: wholeDegrees(hass, today.templow), high: wholeDegrees(hass, today.temperature) }))}</span>` : '';
+    const degrees = toNumber(a.temperature);
+    const body = `
+      <div class="open-body sky">
+        <div class="sky-now">
+          <div class="sky-main accent-${look.accent}"><ha-icon icon="${look.icon}"></ha-icon><span>${degrees === null ? '–' : `${escapeHtml(formatNumber(hass, degrees))}°`}</span></div>
+          <div class="sky-text"><span class="sky-condition">${escapeHtml(look.name)}</span>${range}</div>
+          <div class="facts">${facts.join('')}</div>
+        </div>
+        <div class="sky-next">${this._hoursChartHtml(comingHours(hourly, EXPANDED_HOURS))}${this._dayTilesHtml(next)}</div>
+      </div>`;
+    return { title: name, head, body, accent };
+  }
+
+  _rain(value) {
+    const unit = this._hass.states[this._config.entity]?.attributes?.precipitation_unit || 'mm';
+    const rain = Number(value.toFixed(unit === 'in' ? 2 : 1));
+    return `${formatNumber(this._hass, rain, Number.isInteger(rain) ? 0 : undefined)} ${unit}`;
+  }
+
+  // Rain that falls, or else the chance of it.
+  _wetness(rain, chance) {
+    if (rain !== null && Number(rain.toFixed(2)) > 0) return { wet: true, text: this._rain(rain) };
+    if (rain === null && chance > 0) return { wet: true, text: `${formatNumber(this._hass, Math.round(chance), 0)} %` };
+    return { wet: false, text: '' };
+  }
+
+  // The temperature as a curve, the rain as bars, one column every two hours.
+  // The drawing is a 100 x 104 box stretched to the width of the panel.
+  _hoursChartHtml(hours) {
+    if (hours.length < 2) return '';
+    const hass = this._hass;
+    const unit = hass.states[this._config.entity]?.attributes?.precipitation_unit || 'mm';
+    const temperatures = hours.map((hour) => toNumber(hour.temperature) ?? 0);
+    const low = Math.min(...temperatures);
+    const high = Math.max(...temperatures);
+    const amount = (hour) => (hour.rain === null ? hour.chance : hour.rain);
+    const most = Math.max(...hours.map(amount), hours[0].rain === null ? 100 : (unit === 'in' ? 0.1 : 3));
+    const step = 100 / hours.length;
+    const x = (index) => step * (index + 0.5);
+    const y = (value) => 26 + ((high - value) / Math.max(high - low, 2)) * 46;
+    const bars = hours.map((hour, i) => {
+      if (!(amount(hour) > 0)) return '';
+      const tall = Math.max((amount(hour) / most) * 56, 2);
+      return `<rect x="${(x(i) - step / 4).toFixed(2)}" y="${(104 - tall).toFixed(1)}" width="${(step / 2).toFixed(2)}" height="${tall.toFixed(1)}"></rect>`;
+    }).join('');
+    const line = hours.map((_, i) => `${x(i).toFixed(2)} ${y(temperatures[i]).toFixed(1)}`).join(' L');
+    const tops = hours.map((hour) => {
+      const look = this._look(hour.condition, hour.time);
+      return `<div class="hour-top accent-${look.accent}"><span class="hour-time">${escapeHtml(formatHome(hass, new Date(hour.time), { hour: 'numeric' }))}</span>
+        <ha-icon icon="${look.icon}" title="${escapeHtml(look.name)}"></ha-icon></div>`;
+    }).join('');
+    const notes = hours.map((hour) => {
+      const { wet, text } = this._wetness(hour.rain, hour.chance);
+      return `<span class="hour-note${wet ? ' wet' : ''}">${escapeHtml(text || '–')}</span>`;
+    }).join('');
+    const labels = hours.map((hour, i) => `<span style="left: ${x(i).toFixed(2)}%; top: ${y(temperatures[i]).toFixed(1)}px">${escapeHtml(wholeDegrees(hass, hour.temperature))}</span>`).join('');
+    return `
+      <div class="side-scroll"><div class="hours" role="group" aria-label="${escapeHtml(this.t('weather.hours'))}" style="--n: ${hours.length}">
+        <div class="hours-grid">${tops}</div>
+        <div class="hours-chart"><svg aria-hidden="true" viewBox="0 0 100 104" preserveAspectRatio="none">${bars}<path d="M${line}"></path></svg>${labels}</div>
+        <div class="hours-grid">${notes}</div>
+      </div></div>`;
+  }
+
+  _dayTilesHtml(days) {
+    if (!days.length) return '';
+    const hass = this._hass;
+    const tiles = days.map((day) => {
+      const look = this._look(day.condition);
+      const date = new Date(day.time);
+      const rain = toNumber(day.precipitation);
+      const { wet, text } = this._wetness(rain, toNumber(day.precipitation_probability) || 0);
+      const low = toNumber(day.templow) === null ? '' : ` <small>${escapeHtml(wholeDegrees(hass, day.templow))}</small>`;
+      return `
+        <div class="day-tile accent-${look.accent}">
+          <span class="day-name">${escapeHtml(`${formatHome(hass, date, { weekday: 'short' }).replace('.', '')} ${formatHome(hass, date, { day: 'numeric' })}`)}</span>
+          <ha-icon icon="${look.icon}" title="${escapeHtml(look.name)}"></ha-icon>
+          <span class="day-temp">${escapeHtml(wholeDegrees(hass, day.temperature))}${low}</span>
+          <span class="hour-note${wet ? ' wet' : ''}">${escapeHtml(text || (rain === null ? '' : this.t('weather.dry')))}</span>
+        </div>`;
+    }).join('');
+    return `<div class="side-scroll"><div class="days-grid" role="group" aria-label="${escapeHtml(this.t('weather.days'))}" style="--n: ${days.length}">${tiles}</div></div>`;
+  }
+
   // The first column leaves when its hour comes.
   connectedCallback() {
     super.connectedCallback();
@@ -7563,6 +9266,7 @@ class BastideWeatherCard extends BastideCard {
   }
 
   disconnectedCallback() {
+    super.disconnectedCallback();
     clearInterval(this._timer);
     this._timer = null;
     this._feed?.stop();

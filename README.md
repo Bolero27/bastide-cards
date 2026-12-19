@@ -85,6 +85,7 @@ presence_entity: input_select.presence
 | `summary` | `true` | `false` keeps only the devices: no title, status line, gauge or presence. With `layout: tiles` or `columns`, the card becomes a plain row of thermostats. |
 | `central_mode_entity` | | A `select` holding the common mode of your thermostats, shown as a row of buttons. |
 | `central_modes` | | Limit the buttons to these options of `central_mode_entity`. |
+| `expand` | `false` | Tap a thermostat to see all its settings in large. See [Cards that open in large](#cards-that-open-in-large). |
 
 Heat pumps and boilers can also be given as `{ entity, name }` to choose the name shown on the card.
 
@@ -150,6 +151,7 @@ entities:
 | `color` | `orange` | Accent colour, one of the accent names below. |
 | `entities` | | Entity IDs, or objects with `entity`, and optionally `name`, `icon` and `secondary`. |
 | `layout` | `rows` | `tiles`: one large button per entity. A tap switches lights, switches and the like, and opens the details of other entities. Without a `title`, the tiles stand on the page without a frame. |
+| `expand` | `false` | Tap a media player for its power and volume. See [Cards that open in large](#cards-that-open-in-large). |
 
 ## Agenda card
 
@@ -173,6 +175,7 @@ color: violet
 | `color` | `violet` | Accent colour. |
 | `swipe_to_hide` | `false` | Swipe an event to the side to hide it. Hidden events are remembered in this browser only, until they end; a link under the list shows them again. Handy for a calendar of upcoming releases. |
 | `compact` | `false` | No title and one line per event, without its place. |
+| `expand` | `false` | Tap the card to see three weeks in large. See [Cards that open in large](#cards-that-open-in-large). |
 
 ## Camera card
 
@@ -190,6 +193,26 @@ entities:
 ```
 
 With `compact: true`, the title goes away and the image fills the height given to the card.
+
+With `expand: true`, a tap shows the image in large, loaded again as soon as it has come, with the buttons of the camera next to it. See [Cards that open in large](#cards-that-open-in-large).
+
+```yaml
+type: custom:bastide-camera-card
+entity: camera.front_door
+expand: true
+move_up: button.front_door_move_up
+move_down: button.front_door_move_down
+move_left: button.front_door_move_left
+move_right: button.front_door_move_right
+night_vision_entity: select.front_door_night_vision
+privacy_entity: switch.front_door_privacy
+```
+
+| Option | Description |
+| --- | --- |
+| `move_up`, `move_down`, `move_left`, `move_right` | The `button` entities that turn the camera. |
+| `night_vision_entity` | A `select` holding the night vision settings, shown as a row of buttons. |
+| `privacy_entity` | A `switch` that hides the image. While it is on, the card shows "Image hidden" in place of the picture. |
 
 ## Navigation card
 
@@ -336,7 +359,35 @@ sections:
 
 `layout: columns`, `layout: tiles` of the entities card and the `compact` cards fill the number of `rows` they are given.
 
+Add `expand: true` to the cards to keep this view simple and still have every setting one tap away: see the next section.
+
 `full_screen` relies on the page structure of Home Assistant, checked with version 2026.12. If a later version changes it, the menu simply stays visible.
+
+## Cards that open in large
+
+With `expand: true`, a tap on a card opens it in large over the cards around it, with everything it can do. A coloured triangle in its corner tells that it opens. The buttons of the card itself, such as − / + or play, still act at once.
+
+```yaml
+type: custom:bastide-climate-card
+layout: columns
+heat_pumps:
+  - climate.living_room
+  - climate.bedroom
+expand: true
+```
+
+| Card | In large |
+| --- | --- |
+| [Climate](#climate-card) | One thermostat at a time: target, presets with their temperature, modes, fan speed, swing, and the last 24 hours. |
+| [Weather](#weather-card) | The next 24 hours with the rain, seven days, wind, gusts, humidity, pressure, and the current alerts by name. |
+| [Media](#media-card) | Artwork, next track, position, shuffle, repeat, volume, speakers, and all the `shortcuts`. |
+| [Camera](#camera-card) | The image in large, with the buttons to turn the camera, the night vision and the privacy mode. |
+| [Agenda](#agenda-card) | Three weeks, from the start of this one. |
+| [Entities](#entities-card) | Media players only: power, mute and volume, in a small panel. |
+
+Only what the device supports is shown. The panel closes with its "Close" button, a tap next to it, the Escape key, or by itself after a minute without a touch. On a phone it takes the whole screen.
+
+When the weather is in the bar of the [clock card](#clock-card), a tap on it opens the weather card of the same page, if that one has `expand: true`.
 
 ## Media card
 
@@ -363,6 +414,7 @@ browse_path: /music-app
 | `browse_path` | — | A path starting with `/` (for example the panel of your music app). Adds a "Choose music" button. |
 | `compact` | `false` | No title, and as tall as the place given in the dashboard. See below. |
 | `shortcuts` | — | Music to start in one tap, in the compact card. |
+| `expand` | `false` | Tap the card to see everything in large, with all the shortcuts. See [Cards that open in large](#cards-that-open-in-large). |
 
 Speakers can also be given as `{ entity, name, icon }`. List the main one again in `players` to give it a short name too.
 
@@ -416,6 +468,7 @@ alert_entity: sensor.weather_alert
 | `title` | `Weather` | Card title. The default title is translated. |
 | `color` | `blue` | Accent colour. |
 | `compact` | `false` | Only the next hours and days, as tall as the place given in the dashboard. Goes well with `weather_entity` on the [clock card](#clock-card). |
+| `expand` | `false` | Tap the card to see the next 24 hours, seven days and the details in large. See [Cards that open in large](#cards-that-open-in-large). |
 
 ## Heating check card
 
