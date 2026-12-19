@@ -10,7 +10,7 @@
  *   4. The cards themselves.
  */
 
-const BASTIDE_VERSION = '0.15.0';
+const BASTIDE_VERSION = '0.15.1';
 const BASTIDE_REPO = 'https://github.com/Bolero27/bastide-cards';
 
 /* ------------------------------------------------------------------------ */
@@ -403,6 +403,7 @@ const STRINGS = {
         entities: 'Devices below the image',
         compact: 'Only the image, without the title',
         expand: 'Tap to see the image in large, with the settings below',
+        expand_minutes: 'Minutes before it closes by itself (0: stays open)',
         move_up: 'Turn up (button)',
         move_down: 'Turn down (button)',
         move_left: 'Turn left (button)',
@@ -866,6 +867,7 @@ const STRINGS = {
         entities: 'Appareils sous l’image',
         compact: 'L’image seule, sans le titre',
         expand: 'S’ouvre en grand d’un appui, avec les réglages ci-dessous',
+        expand_minutes: 'Minutes avant de se refermer seule (0 : reste ouverte)',
         move_up: 'Tourner vers le haut (bouton)',
         move_down: 'Tourner vers le bas (bouton)',
         move_left: 'Tourner à gauche (bouton)',
@@ -1739,7 +1741,6 @@ const ui = {
 // Size of the panel in the pixels of the card, before its `scale`: at least
 // this, up to a little more when the cards around it leave the room.
 const EXPANDED_SIZE = { large: { min: [880, 400], max: [960, 480] }, small: { min: [331, 194], max: [400, 230] } };
-const EXPANDED_IDLE_MS = 60000;
 const SCREEN_MARGIN = 8;
 
 const EXPANDED_STYLES = `
@@ -1919,9 +1920,10 @@ const expanded = {
     window.addEventListener('wheel', this.onTouch, { capture: true, passive: true });
     window.addEventListener('keydown', this.onKey, { capture: true });
     window.addEventListener('resize', this.onResize);
-    // Left open, it folds back by itself.
+    // Left open, it folds back by itself, unless the card asks it to stay.
     this.timer = setInterval(() => {
-      if (Date.now() - this.touched >= EXPANDED_IDLE_MS) this.close();
+      const minutes = toNumber(this.card._config.expand_minutes) ?? 1;
+      if (minutes > 0 && Date.now() - this.touched >= minutes * 60000) this.close();
     }, 1000);
   },
 
@@ -6064,6 +6066,7 @@ class BastideCameraCard extends BastideCard {
         { name: 'entities', selector: { entity: { multiple: true } } },
         { name: 'compact', selector: { boolean: {} } },
         { name: 'expand', selector: { boolean: {} } },
+        { name: 'expand_minutes', selector: { number: { min: 0, max: 120, step: 1, mode: 'box' } } },
         {
           type: 'grid',
           name: '',
@@ -8535,7 +8538,8 @@ const screensaver = {
       this.close();
     } else if (this.dialog) {
       this.update();
-    } else if (Date.now() - this.touched >= delay * 60000) {
+    // A card open in large is being looked at: the clock waits for it.
+    } else if ((this.dim || !expanded.card) && Date.now() - this.touched >= delay * 60000) {
       this.open();
     }
   },

@@ -213,6 +213,7 @@ privacy_entity: switch.front_door_privacy
 | `move_up`, `move_down`, `move_left`, `move_right` | The `button` entities that turn the camera. |
 | `night_vision_entity` | A `select` holding the night vision settings, shown as a row of buttons. |
 | `privacy_entity` | A `switch` that hides the image. While it is on, the card shows "Image hidden" in place of the picture. |
+| `expand_minutes` | Minutes without a touch before the large image closes by itself, `1` by default. `0`: it stays open. |
 
 ## Navigation card
 
@@ -386,6 +387,17 @@ expand: true
 | [Entities](#entities-card) | Media players only: power, mute and volume, in a small panel. |
 
 Only what the device supports is shown. The panel closes with its "Close" button, a tap next to it, the Escape key, or by itself after a minute without a touch. On a phone it takes the whole screen.
+
+`expand_minutes` changes that minute, on any of these cards. With `0`, the panel stays open until someone closes it, which suits a camera:
+
+```yaml
+type: custom:bastide-camera-card
+entity: camera.front_door
+expand: true
+expand_minutes: 0
+```
+
+While a panel is open, the screensaver of the [clock card](#clock-card) waits, unless `screensaver_dim` has turned the clock down.
 
 When the weather is in the bar of the [clock card](#clock-card), a tap on it opens the weather card of the same page, if that one has `expand: true`.
 
